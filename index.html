@@ -191,36 +191,68 @@
                     </button>
                 </div>
                 <button type="button" onclick="goToToday()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition shadow-sm">
-                    Hôm nay
+                    Tháng này
                 </button>
             </div>
 
-            <!-- Thanh thống kê theo dõi tháng (Monthly Tracking) -->
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-                    <p class="text-xs font-medium text-slate-500">Tổng chi tháng này</p>
-                    <p id="kpi-month-total" class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1 truncate">0 đ</p>
+            <!-- Khu vực thống kê đầu tab: 3 thẻ nổi bật (Số tiền đang có · Tổng chi · Số tiền còn lại) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <!-- Thẻ 1: Số tiền đang có (lưu riêng theo từng tháng YYYY-MM) -->
+                <div class="bg-white rounded-2xl shadow-sm border-2 border-indigo-200 p-4 flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <p class="text-xs font-bold uppercase tracking-wide text-indigo-600">Số tiền đang có</p>
+                            <p id="kpi-month-budget" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0 đ</p>
+                        </div>
+                        <span id="budget-month-badge" class="text-[11px] font-semibold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-lg shrink-0">Tháng --/--</span>
+                    </div>
+                    <div class="space-y-2 pt-2 border-t border-slate-100">
+                        <input type="text" inputmode="numeric" id="budget-amount-input" oninput="formatBudgetInput(this)" placeholder="Nhập số tiền (VD: 5.000.000)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" onclick="saveMonthlyBudget()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-3 rounded-xl transition shadow-sm">
+                                Lưu số tiền
+                            </button>
+                            <button type="button" onclick="addMonthlyBudget()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold py-2 px-3 rounded-xl transition">
+                                + Nạp thêm
+                            </button>
+                        </div>
+                    </div>
                 </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-                    <p class="text-xs font-medium text-slate-500">Số ngày có chi tiêu</p>
-                    <p id="kpi-active-days" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">0 ngày</p>
-                </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-                    <p class="text-xs font-medium text-slate-500">Trung bình / ngày chi</p>
-                    <p id="kpi-daily-avg" class="text-lg sm:text-xl font-extrabold text-amber-600 mt-1 truncate">0 đ</p>
-                </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-                    <p class="text-xs font-medium text-slate-500">So với tháng trước</p>
-                    <p id="kpi-prev-compare" class="text-base sm:text-lg font-extrabold text-slate-700 mt-1 truncate">0 đ</p>
-                    <p id="kpi-prev-sub" class="text-[11px] text-slate-500 truncate mt-0.5">Tháng trước: 0 đ</p>
-                </div>
-            </div>
 
-            <!-- Phân bổ danh mục -->
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Phân bổ chi tiêu theo danh mục</p>
-                <div id="expense-category-bar" class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex"></div>
-                <div id="expense-category-legend" class="flex flex-wrap gap-x-4 gap-y-1.5 mt-2.5 text-xs text-slate-600"></div>
+                <!-- Thẻ 2: Tổng chi tháng này & So sánh tháng trước -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Tổng chi tháng này</p>
+                        <p id="kpi-month-total" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-1 truncate">0 đ</p>
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 space-y-1">
+                        <div class="flex items-center justify-between text-xs">
+                            <span class="text-slate-500">So với tháng trước:</span>
+                            <span id="kpi-prev-compare" class="font-bold text-slate-700">0 đ</span>
+                        </div>
+                        <div class="flex items-center justify-between text-[11px] text-slate-500">
+                            <span id="kpi-prev-sub">Tháng trước: 0 đ</span>
+                            <span id="kpi-active-days">0 ngày chi</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Thẻ 3: Số tiền còn lại & Thanh tiến độ -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col justify-between gap-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold uppercase tracking-wide text-slate-500">Số tiền còn lại</p>
+                            <p id="kpi-month-remaining" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1 truncate">0 đ</p>
+                        </div>
+                        <span id="kpi-spent-percent" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">0%</span>
+                    </div>
+                    <div class="space-y-1.5 pt-2 border-t border-slate-100">
+                        <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                            <div id="budget-progress-bar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                        <p id="budget-status-text" class="text-xs font-medium text-slate-500">Chưa nhập số tiền đang có</p>
+                    </div>
+                </div>
             </div>
 
             <!-- Lịch tháng & Chi tiết ngày -->
@@ -262,9 +294,11 @@
                                 <option value="Di chuyển">Di chuyển</option>
                                 <option value="Mua sắm">Mua sắm</option>
                                 <option value="Hóa đơn">Hóa đơn</option>
+                                <option value="Giải trí">Giải trí</option>
                                 <option value="Khác">Khác</option>
                             </select>
                         </div>
+                        <input type="text" id="expense-note" placeholder="Ghi chú thêm (tùy chọn)..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                         <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded-xl text-sm transition shadow-sm">
                             + Thêm vào ngày này
                         </button>
@@ -275,6 +309,13 @@
                         <!-- Render bằng JavaScript -->
                     </div>
                 </div>
+            </div>
+
+            <!-- Bảng tóm tắt chi tiêu theo danh mục cuối tab -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+                <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Tóm tắt chi tiêu theo danh mục trong tháng</p>
+                <div id="expense-category-bar" class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex"></div>
+                <div id="expense-category-legend" class="flex flex-wrap gap-x-4 gap-y-2 mt-3 text-xs text-slate-600"></div>
             </div>
         </section>
 
@@ -406,6 +447,16 @@
                 </form>
             </div>
 
+            <!-- Bộ lọc Việc Cần Làm -->
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="setNoteFilter('all')" id="nfilter-all" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Tất cả</button>
+                    <button type="button" onclick="setNoteFilter('active')" id="nfilter-active" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Đang làm</button>
+                    <button type="button" onclick="setNoteFilter('done')" id="nfilter-done" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Đã xong</button>
+                </div>
+                <span id="note-count-badge" class="text-xs font-medium text-slate-500">0 ghi chú</span>
+            </div>
+
             <!-- Lưới thẻ Ghi chú -->
             <div id="notes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
                 <!-- Render bằng JavaScript -->
@@ -468,6 +519,7 @@
             return {
                 videos: [],
                 expenses: [],
+                monthlyBudgets: {}, // Lưu số tiền đang có theo từng tháng, dạng { "2026-12": 5000000 }
                 debts: [],
                 notes: []
                 // THÊM TAB MỚI TẠI ĐÂY (VD: myNewTab: [])
@@ -478,6 +530,9 @@
             return {
                 videos: Array.isArray(raw?.videos) ? raw.videos : [],
                 expenses: Array.isArray(raw?.expenses) ? raw.expenses : [],
+                monthlyBudgets: (raw?.monthlyBudgets && typeof raw.monthlyBudgets === 'object' && !Array.isArray(raw.monthlyBudgets))
+                    ? raw.monthlyBudgets
+                    : {},
                 debts: Array.isArray(raw?.debts) ? raw.debts : [],
                 notes: Array.isArray(raw?.notes) ? raw.notes : []
                 // THÊM TAB MỚI TẠI ĐÂY
@@ -561,7 +616,7 @@
         let noteInputMode = 'checklist';
         let selectedNoteColor = 'white';
         let editingNoteId = null;
-
+        let noteFilter = 'all';
         /* ===================================================================
            4. TOAST & MODAL XÁC NHẬN
         =================================================================== */
@@ -687,6 +742,7 @@
                                     appData = {
                                         videos: mergeById(appData.videos, incoming.videos),
                                         expenses: mergeById(appData.expenses, incoming.expenses),
+                                        monthlyBudgets: { ...appData.monthlyBudgets, ...incoming.monthlyBudgets },
                                         debts: mergeById(appData.debts, incoming.debts),
                                         notes: mergeById(appData.notes, incoming.notes)
                                     };
@@ -920,8 +976,61 @@
             'Di chuyển': 'bg-sky-500',
             'Mua sắm': 'bg-pink-500',
             'Hóa đơn': 'bg-indigo-500',
+            'Giải trí': 'bg-purple-500',
             'Khác': 'bg-slate-400'
         };
+
+        function getCurrentMonthKey() {
+            return `${currentCalYear}-${String(currentCalMonth + 1).padStart(2, '0')}`;
+        }
+
+        function parseCurrencyInput(val) {
+            const digits = String(val || '').replace(/[^\d]/g, '');
+            return digits ? parseInt(digits, 10) : 0;
+        }
+
+        function formatBudgetInput(inputEl) {
+            const num = parseCurrencyInput(inputEl.value);
+            inputEl.value = num > 0 ? num.toLocaleString('vi-VN') : '';
+        }
+
+        function saveMonthlyBudget() {
+            const inputEl = document.getElementById('budget-amount-input');
+            const amount = parseCurrencyInput(inputEl.value);
+            const monthKey = getCurrentMonthKey();
+
+            if (amount <= 0) {
+                delete appData.monthlyBudgets[monthKey];
+                saveAppData();
+                renderExpenses();
+                showToast('Đã đặt lại số tiền đang có về 0 đ.');
+                return;
+            }
+
+            appData.monthlyBudgets[monthKey] = amount;
+            saveAppData();
+            inputEl.value = '';
+            renderExpenses();
+            showToast(`Đã lưu số tiền đang có: ${formatVND(amount)}`);
+        }
+
+        function addMonthlyBudget() {
+            const inputEl = document.getElementById('budget-amount-input');
+            const addAmount = parseCurrencyInput(inputEl.value);
+            if (addAmount <= 0) {
+                showToast('Vui lòng nhập số tiền cần nạp thêm.', 'error');
+                inputEl.focus();
+                return;
+            }
+
+            const monthKey = getCurrentMonthKey();
+            const currentAmount = Number(appData.monthlyBudgets[monthKey] || 0);
+            appData.monthlyBudgets[monthKey] = currentAmount + addAmount;
+            saveAppData();
+            inputEl.value = '';
+            renderExpenses();
+            showToast(`Đã nạp thêm +${formatVND(addAmount)}!`);
+        }
 
         function changeMonth(delta) {
             currentCalMonth += delta;
@@ -957,6 +1066,7 @@
             const nameEl = document.getElementById('expense-name');
             const amountEl = document.getElementById('expense-amount');
             const catEl = document.getElementById('expense-category');
+            const noteEl = document.getElementById('expense-note');
 
             const name = nameEl.value.trim();
             const amount = parseInt(amountEl.value, 10);
@@ -967,12 +1077,14 @@
                 date: selectedDateKey,
                 name,
                 amount,
-                category: catEl.value
+                category: catEl.value,
+                note: noteEl ? noteEl.value.trim() : ''
             });
 
             saveAppData();
             nameEl.value = '';
             amountEl.value = '';
+            if (noteEl) noteEl.value = '';
             renderExpenses();
             showToast('Đã thêm khoản chi!');
         }
@@ -986,14 +1098,65 @@
 
         function renderExpenses() {
             const monthPadded = String(currentCalMonth + 1).padStart(2, '0');
+            const monthKey = `${currentCalYear}-${monthPadded}`;
             document.getElementById('calendar-month-title').textContent = `Tháng ${monthPadded} / ${currentCalYear}`;
+            document.getElementById('budget-month-badge').textContent = `Tháng ${monthPadded}/${currentCalYear}`;
 
             // Khoản chi tháng đang chọn
-            const monthPrefix = `${currentCalYear}-${monthPadded}-`;
+            const monthPrefix = `${monthKey}-`;
             const monthExpenses = appData.expenses.filter(e => e.date && e.date.startsWith(monthPrefix));
             const totalMonth = monthExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
             const activeDays = new Set(monthExpenses.map(e => e.date)).size;
-            const avgDay = activeDays > 0 ? Math.round(totalMonth / activeDays) : 0;
+
+            // Số tiền đang có & Số tiền còn lại
+            const monthBudget = Number(appData.monthlyBudgets?.[monthKey] || 0);
+            const remaining = monthBudget - totalMonth;
+
+            document.getElementById('kpi-month-budget').textContent = formatVND(monthBudget);
+            document.getElementById('kpi-month-total').textContent = formatVND(totalMonth);
+            document.getElementById('kpi-active-days').textContent = `${activeDays} ngày có chi`;
+
+            const remainingEl = document.getElementById('kpi-month-remaining');
+            const percentEl = document.getElementById('kpi-spent-percent');
+            const progressBarEl = document.getElementById('budget-progress-bar');
+            const statusTextEl = document.getElementById('budget-status-text');
+
+            if (monthBudget <= 0) {
+                remainingEl.textContent = formatVND(remaining);
+                remainingEl.className = 'text-xl sm:text-2xl font-extrabold mt-1 truncate ' + (remaining < 0 ? 'text-rose-600' : 'text-slate-700');
+                percentEl.textContent = '--%';
+                percentEl.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-500 shrink-0';
+                progressBarEl.style.width = '0%';
+                progressBarEl.className = 'h-full rounded-full bg-slate-300 transition-all duration-300';
+                statusTextEl.textContent = 'Chưa nhập số tiền đang có';
+                statusTextEl.className = 'text-xs font-medium text-slate-500';
+            } else {
+                const spentPct = Math.round((totalMonth / monthBudget) * 100);
+                const clampedPct = Math.min(100, Math.max(0, spentPct));
+                remainingEl.textContent = formatVND(remaining);
+                percentEl.textContent = `${spentPct}%`;
+                progressBarEl.style.width = `${clampedPct}%`;
+
+                if (remaining < 0) {
+                    remainingEl.className = 'text-xl sm:text-2xl font-extrabold text-rose-600 mt-1 truncate';
+                    percentEl.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 shrink-0';
+                    progressBarEl.className = 'h-full rounded-full bg-rose-600 transition-all duration-300';
+                    statusTextEl.textContent = `Vượt số tiền đang có ${formatVND(Math.abs(remaining))}!`;
+                    statusTextEl.className = 'text-xs font-bold text-rose-600';
+                } else if (spentPct >= 80) {
+                    remainingEl.className = 'text-xl sm:text-2xl font-extrabold text-amber-600 mt-1 truncate';
+                    percentEl.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700 shrink-0';
+                    progressBarEl.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+                    statusTextEl.textContent = `Đã tiêu ${spentPct}% số tiền đang có — sắp chạm hạn mức`;
+                    statusTextEl.className = 'text-xs font-semibold text-amber-600';
+                } else {
+                    remainingEl.className = 'text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1 truncate';
+                    percentEl.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 shrink-0';
+                    progressBarEl.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
+                    statusTextEl.textContent = `Đã tiêu ${spentPct}% số tiền đang có — vẫn còn dư dả`;
+                    statusTextEl.className = 'text-xs font-medium text-emerald-700';
+                }
+            }
 
             // So sánh với tháng trước
             let prevYear = currentCalYear;
@@ -1007,10 +1170,6 @@
                 .filter(e => e.date && e.date.startsWith(prevPrefix))
                 .reduce((s, e) => s + Number(e.amount || 0), 0);
 
-            document.getElementById('kpi-month-total').textContent = formatVND(totalMonth);
-            document.getElementById('kpi-active-days').textContent = `${activeDays} ngày`;
-            document.getElementById('kpi-daily-avg').textContent = formatVND(avgDay);
-
             const compareEl = document.getElementById('kpi-prev-compare');
             const subEl = document.getElementById('kpi-prev-sub');
             subEl.textContent = `Tháng trước: ${formatVND(prevTotal)}`;
@@ -1018,18 +1177,18 @@
             const diffMonth = totalMonth - prevTotal;
             if (prevTotal === 0 && totalMonth === 0) {
                 compareEl.textContent = '0 đ';
-                compareEl.className = 'text-base sm:text-lg font-extrabold text-slate-600 mt-1 truncate';
+                compareEl.className = 'font-bold text-slate-600';
             } else if (diffMonth > 0) {
                 const pct = prevTotal > 0 ? ` (+${Math.round((diffMonth / prevTotal) * 100)}%)` : '';
                 compareEl.textContent = `+${formatVND(diffMonth)}${pct}`;
-                compareEl.className = 'text-base sm:text-lg font-extrabold text-rose-600 mt-1 truncate';
+                compareEl.className = 'font-bold text-rose-600';
             } else if (diffMonth < 0) {
                 const pct = prevTotal > 0 ? ` (${Math.round((diffMonth / prevTotal) * 100)}%)` : '';
                 compareEl.textContent = `${formatVND(diffMonth)}${pct}`;
-                compareEl.className = 'text-base sm:text-lg font-extrabold text-emerald-600 mt-1 truncate';
+                compareEl.className = 'font-bold text-emerald-600';
             } else {
                 compareEl.textContent = 'Bằng tháng trước';
-                compareEl.className = 'text-base sm:text-lg font-extrabold text-slate-700 mt-1 truncate';
+                compareEl.className = 'font-bold text-slate-700';
             }
 
             // Thanh phân bổ danh mục
@@ -1110,6 +1269,7 @@
                         <div class="min-w-0">
                             <p class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(item.name)}</p>
                             <span class="text-[11px] font-medium text-slate-500">${escapeHTML(item.category || 'Khác')}</span>
+                            ${item.note ? `<p class="text-[11px] text-slate-400 truncate mt-0.5">${escapeHTML(item.note)}</p>` : ''}
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <span class="text-sm font-bold text-rose-600">-${formatVND(item.amount)}</span>
@@ -1369,9 +1529,38 @@
             showToast('Đã xóa ghi chú.');
         }
 
+        function setNoteFilter(filter) {
+            noteFilter = filter;
+            renderNotes();
+        }
+
+        function isNoteCompleted(note) {
+            if (note.mode === 'checklist') {
+                return Array.isArray(note.items) && note.items.length > 0 && note.items.every(i => i.done);
+            }
+            return Boolean(note.done);
+        }
+
         function renderNotes() {
+            ['all', 'active', 'done'].forEach(k => {
+                const btn = document.getElementById(`nfilter-${k}`);
+                if (!btn) return;
+                btn.className = k === noteFilter
+                    ? 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition'
+                    : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
+            });
+
             const grid = document.getElementById('notes-grid');
-            const sorted = [...appData.notes].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+            const filtered = appData.notes.filter(note => {
+                const completed = isNoteCompleted(note);
+                if (noteFilter === 'done') return completed;
+                if (noteFilter === 'active') return !completed;
+                return true;
+            });
+            const sorted = [...filtered].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+
+            const badge = document.getElementById('note-count-badge');
+            if (badge) badge.textContent = `${sorted.length} / ${appData.notes.length} ghi chú`;
 
             if (sorted.length === 0) {
                 grid.innerHTML = `
