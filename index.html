@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <!-- Cấu hình hiển thị chuẩn di động & PWA -->
+    <!-- Cấu hình hiển thị chuẩn di động & PWA cho GitHub Pages -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -11,10 +11,10 @@
     <meta name="theme-color" content="#4f46e5">
     <title>Sổ Tay Cá Nhân</title>
 
-    <!-- Tải Tailwind CSS qua CDN (không cần bước build) -->
+    <!-- Tải Tailwind CSS qua CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
 
-    <!-- Tải Font Inter hỗ trợ đầy đủ dấu tiếng Việt -->
+    <!-- Tải Font Inter hỗ trợ đầy đủ tiếng Việt -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,9 +38,9 @@
     <!-- ===================================================================== -->
     <header class="bg-white/95 backdrop-blur border-b border-slate-200 sticky top-0 z-30 shadow-sm">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            <!-- Hàng trên: Logo + Nút Sao lưu / Khôi phục JSON -->
-            <div class="flex items-center justify-between py-3 gap-2">
-                <!-- Tiêu đề ứng dụng -->
+            <!-- Hàng trên: Tiêu đề + 3 nút tiện ích (Xuất, Nhập, Xóa hết) -->
+            <div class="flex flex-wrap items-center justify-between py-3 gap-2.5">
+                <!-- Logo & Tiêu đề -->
                 <div class="flex items-center gap-2.5 min-w-0">
                     <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -49,30 +49,40 @@
                     </div>
                     <div class="truncate">
                         <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight truncate">Sổ Tay Cá Nhân</h1>
-                        <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Lưu video · Chi tiêu · Vay nợ · Việc cần làm</p>
+                        <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">Video · Chi tiêu · Vay nợ · Việc cần làm</p>
                     </div>
                 </div>
 
-                <!-- Hai nút tiện ích Sao lưu / Nhập dữ liệu JSON -->
-                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                    <button type="button" onclick="exportBackupJSON()" title="Tải toàn bộ dữ liệu về máy dưới dạng tệp .json" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-semibold transition border border-slate-200/80">
+                <!-- Các nút tiện ích -->
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                    <!-- Xuất sao lưu -->
+                    <button type="button" onclick="exportBackupJSON()" title="Tải toàn bộ dữ liệu về máy (.json)" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs font-semibold transition border border-slate-200/80">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
                         </svg>
                         <span>Xuất sao lưu</span>
                     </button>
 
-                    <label for="import-json-input" title="Khôi phục hoặc gộp dữ liệu từ tệp sao lưu .json" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition border border-indigo-200/80">
+                    <!-- Nhập sao lưu -->
+                    <label for="import-json-input" title="Chọn tệp .json để khôi phục hoặc gộp dữ liệu" class="cursor-pointer inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition border border-indigo-200/80">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
                         </svg>
                         <span>Nhập sao lưu</span>
                     </label>
                     <input type="file" id="import-json-input" accept=".json,application/json" class="hidden" onchange="handleImportFileSelect(event)">
+
+                    <!-- Xóa hết dữ liệu -->
+                    <button type="button" onclick="confirmClearAllData()" title="Xóa sạch toàn bộ dữ liệu trên trình duyệt này" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition border border-rose-200">
+                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        <span>Xóa hết dữ liệu</span>
+                    </button>
                 </div>
             </div>
 
-            <!-- Hàng dưới: Thanh chuyển Tab (tối ưu chạm tay trên cả Mobile & Desktop) -->
+            <!-- Hàng dưới: Thanh điều hướng 4 Tab -->
             <nav aria-label="Danh mục sổ tay" class="pb-3">
                 <div class="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-2xl">
                     <button type="button" onclick="switchTab('videos')" id="tab-btn-videos" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all">
@@ -97,24 +107,21 @@
                         <span class="truncate">Vay &amp; Nợ</span>
                     </button>
 
-                    <button type="button" onclick="switchTab('tasks')" id="tab-btn-tasks" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all">
+                    <button type="button" onclick="switchTab('notes')" id="tab-btn-notes" class="tab-btn flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 px-2 py-2.5 rounded-xl text-[11px] sm:text-sm font-semibold transition-all">
                         <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/>
                         </svg>
                         <span class="truncate">Việc Cần Làm</span>
                     </button>
 
-                    <!-- === THÊM TAB MỚI TẠI ĐÂY ===
-                    Ví dụ: Đổi grid-cols-4 thành grid-cols-5 (hoặc flex overflow-x-auto) và thêm nút mới:
-                    <button type="button" onclick="switchTab('ten_tab_moi')" id="tab-btn-ten_tab_moi" class="tab-btn ...">Tab Mới</button>
-                    -->
+                    <!-- THÊM TAB MỚI TẠI ĐÂY -->
                 </div>
             </nav>
         </div>
     </header>
 
     <!-- ===================================================================== -->
-    <!-- KHU VỰC NỘI DUNG CHÍNH                                                -->
+    <!-- NỘI DUNG CHÍNH                                                        -->
     <!-- ===================================================================== -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-6">
 
@@ -134,26 +141,23 @@
                 </h2>
                 <form id="video-form" onsubmit="addVideo(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
                     <div class="md:col-span-5">
-                        <label for="video-url" class="sr-only">Đường dẫn video</label>
-                        <input type="url" id="video-url" required placeholder="Dán link YouTube, Shorts, .mp4 hoặc web..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <input type="url" id="video-url" required placeholder="Dán link YouTube, Shorts, Vimeo hoặc .mp4..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                     </div>
                     <div class="md:col-span-3">
-                        <label for="video-title" class="sr-only">Tiêu đề video</label>
-                        <input type="text" id="video-title" placeholder="Tiêu đề video (tùy chọn)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <input type="text" id="video-title" placeholder="Tên video (tùy chọn)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                     </div>
                     <div class="md:col-span-2">
-                        <label for="video-note" class="sr-only">Ghi chú ngắn</label>
                         <input type="text" id="video-note" placeholder="Ghi chú ngắn..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                     </div>
                     <div class="md:col-span-2">
-                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-sm">
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-sm">
                             + Lưu Video
                         </button>
                     </div>
                 </form>
             </div>
 
-            <!-- Thanh lọc trạng thái Video -->
+            <!-- Thanh lọc Video -->
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="setVideoFilter('all')" id="vfilter-all" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Tất cả</button>
@@ -163,9 +167,9 @@
                 <span id="video-count-badge" class="text-xs font-medium text-slate-500">0 video</span>
             </div>
 
-            <!-- Lưới thẻ Video -->
+            <!-- Lưới Video -->
             <div id="video-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- Render động bằng JavaScript -->
+                <!-- Render bằng JavaScript -->
             </div>
         </section>
 
@@ -173,7 +177,7 @@
         <!-- TAB 2: CHI TIÊU THEO LỊCH THÁNG                                   -->
         <!-- ================================================================= -->
         <section id="tab-expenses" class="tab-section hidden space-y-5">
-            <!-- Thanh điều hướng tháng -->
+            <!-- Thanh chuyển tháng -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2">
                     <button type="button" onclick="changeMonth(-1)" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition">
@@ -191,10 +195,10 @@
                 </button>
             </div>
 
-            <!-- 4 Thẻ thống kê theo tháng (Monthly Tracking Dashboard) -->
+            <!-- Thanh thống kê theo dõi tháng (Monthly Tracking) -->
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-                    <p class="text-xs font-medium text-slate-500">Tổng chi tiêu tháng này</p>
+                    <p class="text-xs font-medium text-slate-500">Tổng chi tháng này</p>
                     <p id="kpi-month-total" class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1 truncate">0 đ</p>
                 </div>
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
@@ -206,22 +210,22 @@
                     <p id="kpi-daily-avg" class="text-lg sm:text-xl font-extrabold text-amber-600 mt-1 truncate">0 đ</p>
                 </div>
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
-                    <p class="text-xs font-medium text-slate-500">Khoản chi lớn nhất tháng</p>
-                    <p id="kpi-max-item" class="text-base sm:text-lg font-extrabold text-indigo-700 mt-1 truncate">0 đ</p>
-                    <p id="kpi-max-label" class="text-[11px] text-slate-500 truncate mt-0.5">Chưa có dữ liệu</p>
+                    <p class="text-xs font-medium text-slate-500">So với tháng trước</p>
+                    <p id="kpi-prev-compare" class="text-base sm:text-lg font-extrabold text-slate-700 mt-1 truncate">0 đ</p>
+                    <p id="kpi-prev-sub" class="text-[11px] text-slate-500 truncate mt-0.5">Tháng trước: 0 đ</p>
                 </div>
             </div>
 
-            <!-- Thanh phân bổ theo danh mục -->
+            <!-- Phân bổ danh mục -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4">
                 <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Phân bổ chi tiêu theo danh mục</p>
                 <div id="expense-category-bar" class="w-full h-3 rounded-full bg-slate-100 overflow-hidden flex"></div>
                 <div id="expense-category-legend" class="flex flex-wrap gap-x-4 gap-y-1.5 mt-2.5 text-xs text-slate-600"></div>
             </div>
 
-            <!-- Lưới Lịch tháng & Bảng chi tiêu ngày đang chọn -->
+            <!-- Lịch tháng & Chi tiết ngày -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-                <!-- Cột trái: Lịch 7 cột (T2 - CN) -->
+                <!-- Lịch 7 cột (T2 - CN) -->
                 <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-3 sm:p-5">
                     <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center mb-2">
                         <div class="text-xs font-bold text-slate-500 py-1">T2</div>
@@ -233,21 +237,21 @@
                         <div class="text-xs font-bold text-rose-500 py-1">CN</div>
                     </div>
                     <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2">
-                        <!-- Render các ô ngày bằng JavaScript -->
+                        <!-- Render bằng JavaScript -->
                     </div>
                 </div>
 
-                <!-- Cột phải (hoặc bên dưới trên mobile): Chi tiết chi tiêu của ngày đã chọn -->
+                <!-- Bảng chi tiết ngày đang chọn -->
                 <div id="daily-expense-panel" class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 space-y-4">
                     <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                         <div>
-                            <p class="text-xs font-medium text-slate-500">Chi tiêu trong ngày</p>
+                            <p class="text-xs font-medium text-slate-500">Chi tiêu ngày</p>
                             <h3 id="selected-date-heading" class="text-base sm:text-lg font-bold text-indigo-700">--/--/----</h3>
                         </div>
                         <span id="selected-date-total" class="px-3 py-1 rounded-xl bg-rose-50 text-rose-600 font-bold text-sm">0 đ</span>
                     </div>
 
-                    <!-- Form thêm nhanh khoản chi cho ngày đang chọn -->
+                    <!-- Form thêm khoản chi -->
                     <form id="expense-form" onsubmit="addExpense(event)" class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-2.5">
                         <p class="text-xs font-bold text-slate-700">Thêm khoản chi mới</p>
                         <input type="text" id="expense-name" required placeholder="Tên khoản chi (VD: Ăn trưa, Đổ xăng...)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
@@ -266,7 +270,7 @@
                         </button>
                     </form>
 
-                    <!-- Danh sách khoản chi của ngày đang chọn -->
+                    <!-- Danh sách chi tiêu trong ngày -->
                     <div id="daily-expense-list" class="space-y-2 max-h-[360px] overflow-y-auto pr-0.5">
                         <!-- Render bằng JavaScript -->
                     </div>
@@ -278,14 +282,14 @@
         <!-- TAB 3: VAY & NỢ (HỘP ĐỎ - VAY | HỘP XANH - NỢ)                    -->
         <!-- ================================================================= -->
         <section id="tab-debts" class="tab-section hidden space-y-5">
-            <!-- Thanh tổng hợp trên cùng: Tổng Vay (đỏ), Tổng Nợ (xanh), Chênh lệch -->
+            <!-- Tổng quan Vay & Nợ -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 <div class="bg-red-50 border-2 border-red-300 rounded-2xl p-4">
-                    <p class="text-xs font-bold uppercase tracking-wide text-red-700">Tổng Vay (Chưa trả)</p>
+                    <p class="text-xs font-bold uppercase tracking-wide text-red-700">Tổng đang Vay (Cần trả)</p>
                     <p id="summary-borrow-total" class="text-xl sm:text-2xl font-extrabold text-red-600 mt-1">0 đ</p>
                 </div>
                 <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4">
-                    <p class="text-xs font-bold uppercase tracking-wide text-emerald-700">Tổng Nợ (Chưa thu)</p>
+                    <p class="text-xs font-bold uppercase tracking-wide text-emerald-700">Tổng người khác Nợ (Cần thu)</p>
                     <p id="summary-lend-total" class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-1">0 đ</p>
                 </div>
                 <div class="bg-white border-2 border-slate-200 rounded-2xl p-4">
@@ -294,24 +298,23 @@
                 </div>
             </div>
 
-            <!-- Hai hộp màu nổi bật: ĐỎ cho VAY, XANH cho NỢ -->
+            <!-- 2 Hộp màu nổi bật -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
-                <!-- HỘP MÀU ĐỎ: VAY (MÌNH VAY NGƯỜI KHÁC) -->
+                <!-- HỘP MÀU ĐỎ: VAY -->
                 <div class="bg-red-50 border-2 border-red-400 rounded-2xl overflow-hidden shadow-sm">
                     <div class="bg-red-600 text-white px-5 py-4 flex items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base sm:text-lg font-bold">Hộp Vay (Mình đi vay)</h2>
+                            <h2 class="text-base sm:text-lg font-bold">Vay (Tiền mình đi vay)</h2>
                             <p class="text-xs text-red-100">Các khoản cần phải trả lại</p>
                         </div>
                         <div class="text-right">
-                            <span class="block text-[11px] text-red-100 font-medium">Tổng Vay</span>
+                            <span class="block text-[11px] text-red-100 font-medium">Đang vay</span>
                             <span id="box-borrow-total" class="text-base sm:text-lg font-extrabold">0 đ</span>
                         </div>
                     </div>
 
                     <div class="p-4 sm:p-5 space-y-4">
-                        <!-- Form thêm khoản Vay -->
                         <form onsubmit="addDebt(event, 'borrow')" class="bg-white rounded-xl p-3.5 border border-red-200 shadow-sm space-y-2.5">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <input type="text" id="borrow-person" required placeholder="Tên người cho vay..." class="w-full px-3 py-2 rounded-xl border border-red-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
@@ -322,47 +325,44 @@
                                 <input type="text" id="borrow-note" placeholder="Ghi chú / Hạn trả..." class="w-full px-3 py-2 rounded-xl border border-red-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
                             </div>
                             <button type="submit" class="w-full bg-red-600 hover:bg-red-700 text-white font-semibold py-2 rounded-xl text-sm transition shadow-sm">
-                                + Thêm vào hộp Vay
+                                + Thêm khoản Vay
                             </button>
                         </form>
 
-                        <!-- Danh sách các khoản Vay -->
                         <div id="borrow-list" class="space-y-2.5">
                             <!-- Render bằng JavaScript -->
                         </div>
                     </div>
                 </div>
 
-                <!-- HỘP MÀU XANH: NỢ (NGƯỜI KHÁC NỢ MÌNH) -->
+                <!-- HỘP MÀU XANH: NỢ -->
                 <div class="bg-emerald-50 border-2 border-emerald-400 rounded-2xl overflow-hidden shadow-sm">
                     <div class="bg-emerald-600 text-white px-5 py-4 flex items-center justify-between gap-2">
                         <div>
-                            <h2 class="text-base sm:text-lg font-bold">Hộp Nợ (Người khác nợ mình)</h2>
-                            <p class="text-xs text-emerald-100">Các khoản sắp thu hồi về</p>
+                            <h2 class="text-base sm:text-lg font-bold">Nợ (Người khác nợ mình)</h2>
+                            <p class="text-xs text-emerald-100">Các khoản cần thu hồi về</p>
                         </div>
                         <div class="text-right">
-                            <span class="block text-[11px] text-emerald-100 font-medium">Tổng Nợ</span>
+                            <span class="block text-[11px] text-emerald-100 font-medium">Cần thu</span>
                             <span id="box-lend-total" class="text-base sm:text-lg font-extrabold">0 đ</span>
                         </div>
                     </div>
 
                     <div class="p-4 sm:p-5 space-y-4">
-                        <!-- Form thêm khoản Nợ -->
                         <form onsubmit="addDebt(event, 'lend')" class="bg-white rounded-xl p-3.5 border border-emerald-200 shadow-sm space-y-2.5">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <input type="text" id="lend-person" required placeholder="Tên người đang nợ mình..." class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 <input type="number" id="lend-amount" required min="1000" step="1000" placeholder="Số tiền (VNĐ)" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                <input type="date" id="lend-date" title="Ngày cho vay / Hạn trả" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <input type="date" id="lend-date" title="Ngày cho vay / Hẹn trả" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 <input type="text" id="lend-note" placeholder="Ghi chú / Hẹn trả..." class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 rounded-xl text-sm transition shadow-sm">
-                                + Thêm vào hộp Nợ
+                                + Thêm khoản Nợ
                             </button>
                         </form>
 
-                        <!-- Danh sách các khoản Nợ -->
                         <div id="lend-list" class="space-y-2.5">
                             <!-- Render bằng JavaScript -->
                         </div>
@@ -373,114 +373,68 @@
         </section>
 
         <!-- ================================================================= -->
-        <!-- TAB 4: VIỆC CẦN LÀM (NOTE / TO-DO)                                -->
+        <!-- TAB 4: VIỆC CẦN LÀM (NOTE & CHECKLIST)                            -->
         <!-- ================================================================= -->
-        <section id="tab-tasks" class="tab-section hidden space-y-5">
-            <!-- Form thêm việc cần làm / ghi chú mới -->
+        <section id="tab-notes" class="tab-section hidden space-y-5">
+            <!-- Form tạo ghi chú / checklist -->
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 max-w-3xl mx-auto">
-                <h2 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
-                    <span class="w-7 h-7 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
-                        </svg>
-                    </span>
-                    Tạo Ghi Chú / Việc Cần Làm
-                </h2>
-                <form id="task-form" onsubmit="addTask(event)" class="space-y-3">
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-                        <div class="sm:col-span-8">
-                            <input type="text" id="task-title" required placeholder="Tiêu đề việc cần làm..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                        </div>
-                        <div class="sm:col-span-4">
-                            <select id="task-priority" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                                <option value="normal">Mức độ: Bình thường</option>
-                                <option value="important">Mức độ: Quan trọng</option>
-                                <option value="urgent">Mức độ: Gấp</option>
-                            </select>
+                <form id="note-form" onsubmit="addNote(event)" class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <input type="text" id="note-title" required placeholder="Tiêu đề ghi chú hoặc danh sách việc cần làm..." class="flex-1 min-w-[200px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <div class="flex items-center bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                            <button type="button" onclick="setNoteInputMode('checklist')" id="nmode-checklist" class="px-3 py-1.5 rounded-lg transition">Checklist</button>
+                            <button type="button" onclick="setNoteInputMode('text')" id="nmode-text" class="px-3 py-1.5 rounded-lg transition">Ghi chú</button>
                         </div>
                     </div>
-                    <textarea id="task-detail" rows="2" placeholder="Nội dung ghi chú chi tiết (tùy chọn)..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
-                    <div class="flex justify-end">
-                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition shadow-sm">
-                            + Lưu Việc Cần Làm
+
+                    <textarea id="note-body" rows="3" placeholder="Nhập mỗi đầu việc trên 1 dòng..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-y"></textarea>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                        <!-- Chọn màu thẻ nhẹ nhàng -->
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-medium text-slate-500">Màu thẻ:</span>
+                            <button type="button" onclick="selectNoteColor('white')" data-color="white" class="note-color-dot w-6 h-6 rounded-full bg-white border-2 border-slate-300 transition" title="Trắng"></button>
+                            <button type="button" onclick="selectNoteColor('yellow')" data-color="yellow" class="note-color-dot w-6 h-6 rounded-full bg-amber-100 border border-amber-300 transition" title="Vàng nhạt"></button>
+                            <button type="button" onclick="selectNoteColor('mint')" data-color="mint" class="note-color-dot w-6 h-6 rounded-full bg-emerald-100 border border-emerald-300 transition" title="Xanh bạc hà"></button>
+                            <button type="button" onclick="selectNoteColor('pink')" data-color="pink" class="note-color-dot w-6 h-6 rounded-full bg-rose-100 border border-rose-300 transition" title="Hồng phấn"></button>
+                            <button type="button" onclick="selectNoteColor('sky')" data-color="sky" class="note-color-dot w-6 h-6 rounded-full bg-sky-100 border border-sky-300 transition" title="Xanh dương nhạt"></button>
+                        </div>
+                        <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded-xl text-sm transition shadow-sm">
+                            + Lưu Ghi Chú
                         </button>
                     </div>
                 </form>
             </div>
 
-            <!-- Bộ lọc công việc -->
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2">
-                    <button type="button" onclick="setTaskFilter('all')" id="tfilter-all" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Tất cả</button>
-                    <button type="button" onclick="setTaskFilter('pending')" id="tfilter-pending" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Chưa làm</button>
-                    <button type="button" onclick="setTaskFilter('done')" id="tfilter-done" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition">Đã xong</button>
-                </div>
-                <span id="task-count-badge" class="text-xs font-medium text-slate-500">0 việc</span>
-            </div>
-
-            <!-- Lưới thẻ Ghi chú / Việc cần làm -->
-            <div id="task-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
+            <!-- Lưới thẻ Ghi chú -->
+            <div id="notes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 items-start">
                 <!-- Render bằng JavaScript -->
             </div>
         </section>
 
-        <!-- === THÊM TAB MỚI TẠI ĐÂY ===
-        Ví dụ tạo section cho tab mới:
-        <section id="tab-ten_tab_moi" class="tab-section hidden space-y-5">
-            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
-                <h2 class="text-base font-bold text-slate-900">Tiêu đề Tab Mới</h2>
-            </div>
-        </section>
-        -->
+        <!-- THÊM TAB MỚI TẠI ĐÂY -->
 
     </main>
 
     <!-- ===================================================================== -->
-    <!-- FOOTER NHỎ GỌN                                                        -->
+    <!-- FOOTER                                                                -->
     <!-- ===================================================================== -->
     <footer class="border-t border-slate-200 bg-white mt-8">
         <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
             <span>Dữ liệu được lưu tự động trên trình duyệt thiết bị này.</span>
-            <button type="button" onclick="confirmResetDemoData()" class="text-slate-500 hover:text-rose-600 font-medium underline underline-offset-2 transition">
-                Khôi phục dữ liệu mẫu ban đầu
-            </button>
+            <span>Dùng nút <strong>Xuất sao lưu</strong> để đồng bộ sang thiết bị khác.</span>
         </div>
     </footer>
 
     <!-- ===================================================================== -->
-    <!-- MODAL XEM TRƯỚC VIDEO                                                 -->
+    <!-- MODAL XÁC NHẬN TÙY CHỈNH (THAY THẾ ALERT / CONFIRM)                   -->
     <!-- ===================================================================== -->
-    <div id="video-preview-modal" class="fixed inset-0 z-50 hidden bg-slate-900/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5" onclick="handleModalBackdropClick(event, 'video-preview-modal', closeVideoModal)">
-        <div class="bg-white rounded-2xl max-w-3xl w-full overflow-hidden shadow-2xl border border-slate-200">
-            <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-200 gap-3">
-                <h3 id="modal-video-title" class="font-bold text-slate-900 text-sm sm:text-base truncate">Xem trước video</h3>
-                <button type="button" onclick="closeVideoModal()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition shrink-0" aria-label="Đóng">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
-                    </svg>
-                </button>
-            </div>
-            <div id="modal-video-stage" class="bg-slate-950 aspect-video w-full flex items-center justify-center">
-                <!-- Iframe YouTube / HTML5 Video / Fallback sẽ được chèn tại đây -->
-            </div>
-            <div class="px-4 sm:px-5 py-3 bg-slate-50 flex items-center justify-between gap-3 text-xs">
-                <span id="modal-video-note" class="text-slate-600 truncate"></span>
-                <a id="modal-video-external" href="#" target="_blank" rel="noopener noreferrer" class="text-indigo-600 hover:text-indigo-800 font-semibold shrink-0 inline-flex items-center gap-1">
-                    Mở liên kết gốc ↗
-                </a>
-            </div>
-        </div>
-    </div>
-
-    <!-- ===================================================================== -->
-    <!-- MODAL XÁC NHẬN TÙY CHỈNH (THAY THẾ WINDOW.CONFIRM / WINDOW.ALERT)     -->
-    <!-- ===================================================================== -->
-    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="handleModalBackdropClick(event, 'confirm-modal', closeConfirmModal)">
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target.id==='confirm-modal') closeConfirmModal()">
         <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
             <div class="flex items-start gap-3">
-                <div id="confirm-modal-icon" class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0">
+                <div id="confirm-modal-icon" class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                     </svg>
                 </div>
                 <div class="min-w-0">
@@ -488,14 +442,12 @@
                     <p id="confirm-modal-desc" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
                 </div>
             </div>
-            <div id="confirm-modal-actions" class="flex flex-wrap items-center justify-end gap-2 pt-2">
-                <!-- Các nút hành động được tạo động -->
-            </div>
+            <div id="confirm-modal-actions" class="flex flex-wrap items-center justify-end gap-2 pt-2"></div>
         </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- THÔNG BÁO TOAST GÓC DƯỚI                                              -->
+    <!-- THÔNG BÁO TOAST                                                       -->
     <!-- ===================================================================== -->
     <div id="toast-box" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white text-xs sm:text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 pointer-events-none max-w-[90vw]">
         <span id="toast-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
@@ -503,32 +455,70 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- JAVASCRIPT XỬ LÝ TOÀN BỘ ỨNG DỤNG (MODULAR VANILLA JS)                -->
+    <!-- JAVASCRIPT XỬ LÝ LOGIC & LOCALSTORAGE                                 -->
     <!-- ===================================================================== -->
     <script>
         /* ===================================================================
-           1. CẤU HÌNH LƯU TRỮ & TIỆN ÍCH CHUNG
+           1. KHÓA LƯU TRỮ SẠCH & DỮ LIỆU MẶC ĐỊNH TRỐNG HOÀN TOÀN
         =================================================================== */
-        const STORAGE_KEY = 'sotay_canhan_data_v1';
+        const STORAGE_KEY = 'so_tay_ca_nhan_data_v2';
 
-        // Định dạng số tiền VNĐ: 1.500.000 đ
+        // Hàm trả về cấu trúc dữ liệu TRỐNG HOÀN TOÀN (không có bất kỳ dữ liệu mẫu nào)
+        function createEmptyData() {
+            return {
+                videos: [],
+                expenses: [],
+                debts: [],
+                notes: []
+                // THÊM TAB MỚI TẠI ĐÂY (VD: myNewTab: [])
+            };
+        }
+
+        function normalizeData(raw) {
+            return {
+                videos: Array.isArray(raw?.videos) ? raw.videos : [],
+                expenses: Array.isArray(raw?.expenses) ? raw.expenses : [],
+                debts: Array.isArray(raw?.debts) ? raw.debts : [],
+                notes: Array.isArray(raw?.notes) ? raw.notes : []
+                // THÊM TAB MỚI TẠI ĐÂY
+            };
+        }
+
+        function loadAppData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw !== null) {
+                    return normalizeData(JSON.parse(raw));
+                }
+            } catch (err) {
+                console.error('Lỗi đọc localStorage:', err);
+            }
+            return createEmptyData();
+        }
+
+        function saveAppData(data = appData) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            } catch (err) {
+                console.error('Lỗi ghi localStorage:', err);
+                showToast('Không thể lưu vào bộ nhớ trình duyệt.', 'error');
+            }
+        }
+
+        /* ===================================================================
+           2. TIỆN ÍCH CHUNG
+        =================================================================== */
         function formatVND(amount) {
             return Number(amount || 0).toLocaleString('vi-VN') + ' đ';
         }
 
-        // Định dạng số tiền rút gọn hiển thị trong ô lịch: 150k, 1.2tr
         function formatCompactVND(amount) {
             const val = Number(amount || 0);
-            if (val >= 1000000) {
-                return (val / 1000000).toFixed(1).replace(/\.0$/, '') + 'tr';
-            }
-            if (val >= 1000) {
-                return Math.round(val / 1000) + 'k';
-            }
+            if (val >= 1000000) return (val / 1000000).toFixed(1).replace(/\.0$/, '') + 'tr';
+            if (val >= 1000) return Math.round(val / 1000) + 'k';
             return String(val);
         }
 
-        // Chuyển đối tượng Date sang chuỗi YYYY-MM-DD theo múi giờ cục bộ
         function formatDateKey(dateObj) {
             const y = dateObj.getFullYear();
             const m = String(dateObj.getMonth() + 1).padStart(2, '0');
@@ -536,14 +526,12 @@
             return `${y}-${m}-${d}`;
         }
 
-        // Chuyển chuỗi YYYY-MM-DD sang DD/MM/YYYY
         function formatDateVN(dateKey) {
             if (!dateKey || !dateKey.includes('-')) return '';
             const [y, m, d] = dateKey.split('-');
             return `${d}/${m}/${y}`;
         }
 
-        // Chống chèn mã HTML độc hại (XSS)
         function escapeHTML(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -553,190 +541,61 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // Tạo ID duy nhất gọn nhẹ
         function generateId(prefix) {
             return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         }
 
-        // Tạo dữ liệu mẫu thực tế CHỈ chạy ở lần đầu tiên khi localStorage trống
-        function createStarterData() {
-            const today = new Date();
-            const year = today.getFullYear();
-            const month = today.getMonth();
-            const day = today.getDate();
-            const lastDay = new Date(year, month + 1, 0).getDate();
-
-            const safeDateKey = (targetDay) => {
-                const clamped = Math.min(Math.max(1, targetDay), lastDay);
-                return formatDateKey(new Date(year, month, clamped));
-            };
-
-            return {
-                videos: [
-                    {
-                        id: 'vid_demo_1',
-                        url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk',
-                        title: 'Lofi Hip Hop Radio - Nhạc tập trung học tập & làm việc',
-                        note: 'Bật nghe mỗi tối',
-                        watched: false,
-                        createdAt: Date.now() - 86400000
-                    },
-                    {
-                        id: 'vid_demo_2',
-                        url: 'https://youtu.be/PkZNo7MFNFg',
-                        title: 'Học JavaScript cơ bản cho người mới bắt đầu',
-                        note: 'Lập trình Web',
-                        watched: false,
-                        createdAt: Date.now() - 43200000
-                    },
-                    {
-                        id: 'vid_demo_3',
-                        url: 'https://www.youtube.com/shorts/aqz-KE-bpKQ',
-                        title: 'Video mẫu kiểm tra chế độ xem trước Shorts',
-                        note: 'Đã xem thử',
-                        watched: true,
-                        createdAt: Date.now() - 172800000
-                    }
-                ],
-                expenses: [
-                    { id: 'exp_demo_1', date: safeDateKey(day), name: 'Cà phê sáng & bánh mì', amount: 55000, category: 'Ăn uống' },
-                    { id: 'exp_demo_2', date: safeDateKey(day), name: 'Đổ xăng xe máy', amount: 85000, category: 'Di chuyển' },
-                    { id: 'exp_demo_3', date: safeDateKey(Math.max(1, day - 2)), name: 'Đi ăn tối cùng nhóm bạn', amount: 260000, category: 'Ăn uống' },
-                    { id: 'exp_demo_4', date: safeDateKey(Math.max(1, day - 3)), name: 'Thanh toán tiền điện & mạng', amount: 620000, category: 'Hóa đơn' },
-                    { id: 'exp_demo_5', date: safeDateKey(Math.min(lastDay, day + 1)), name: 'Mua đồ dùng học tập', amount: 180000, category: 'Mua sắm' }
-                ],
-                debts: [
-                    { id: 'debt_demo_1', type: 'borrow', person: 'Anh Minh', amount: 1200000, date: safeDateKey(Math.min(lastDay, day + 5)), note: 'Vay đóng tiền nhà, cuối tháng trả', paid: false },
-                    { id: 'debt_demo_2', type: 'borrow', person: 'Quỹ ăn trưa nhóm', amount: 150000, date: safeDateKey(day), note: 'Ứng tiền đặt cơm tuần này', paid: false },
-                    { id: 'debt_demo_3', type: 'lend', person: 'Tuấn Anh', amount: 500000, date: safeDateKey(Math.min(lastDay, day + 7)), note: 'Mượn tiền sửa xe máy', paid: false },
-                    { id: 'debt_demo_4', type: 'lend', person: 'Lan Phương', amount: 250000, date: safeDateKey(Math.max(1, day - 1)), note: 'Chia tiền mua vé xem phim', paid: false }
-                ],
-                tasks: [
-                    {
-                        id: 'task_demo_1',
-                        title: 'Đưa tệp index.html lên GitHub Pages',
-                        detail: 'Tạo kho lưu trữ Public, tải index.html lên và bật Pages trong Settings để mở trên điện thoại.',
-                        priority: 'urgent',
-                        done: false,
-                        expanded: true,
-                        createdAt: Date.now() - 3600000
-                    },
-                    {
-                        id: 'task_demo_2',
-                        title: 'Tổng kết chi tiêu cuối tuần',
-                        detail: 'Kiểm tra lại các hóa đơn ăn uống và xuất 1 bản sao lưu JSON dự phòng.',
-                        priority: 'important',
-                        done: false,
-                        expanded: false,
-                        createdAt: Date.now() - 7200000
-                    },
-                    {
-                        id: 'task_demo_3',
-                        title: 'Sắp xếp lại danh sách video học tập',
-                        detail: 'Xóa bớt các video đã xem xong.',
-                        priority: 'normal',
-                        done: true,
-                        expanded: false,
-                        createdAt: Date.now() - 86400000
-                    }
-                ]
-                // === THÊM TAB MỚI TẠI ĐÂY ===
-                // Ví dụ: myNewTabItems: []
-            };
-        }
-
-        // Đảm bảo cấu trúc dữ liệu hợp lệ khi nạp từ localStorage hoặc file JSON
-        function normalizeData(raw) {
-            return {
-                videos: Array.isArray(raw?.videos) ? raw.videos : [],
-                expenses: Array.isArray(raw?.expenses) ? raw.expenses : [],
-                debts: Array.isArray(raw?.debts) ? raw.debts : [],
-                tasks: Array.isArray(raw?.tasks) ? raw.tasks : []
-                // === THÊM TAB MỚI TẠI ĐÂY ===
-                // myNewTabItems: Array.isArray(raw?.myNewTabItems) ? raw.myNewTabItems : []
-            };
-        }
-
-        // Nạp dữ liệu từ localStorage
-        function loadAppData() {
-            try {
-                const stored = localStorage.getItem(STORAGE_KEY);
-                if (stored !== null) {
-                    return normalizeData(JSON.parse(stored));
-                }
-            } catch (err) {
-                console.error('Lỗi đọc localStorage:', err);
-            }
-            // Chỉ tạo dữ liệu mẫu khi chưa từng lưu gì
-            const starter = createStarterData();
-            saveAppData(starter);
-            return starter;
-        }
-
-        // Lưu toàn bộ dữ liệu xuống localStorage
-        function saveAppData(data = appData) {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-            } catch (err) {
-                console.error('Lỗi ghi localStorage:', err);
-                showToast('Không thể lưu vào trình duyệt (bộ nhớ đầy hoặc chế độ ẩn danh).', 'error');
-            }
-        }
-
         /* ===================================================================
-           2. TRẠNG THÁI ỨNG DỤNG (STATE)
+           3. TRẠNG THÁI ỨNG DỤNG
         =================================================================== */
         let appData = loadAppData();
         let activeTab = 'videos';
         let videoFilter = 'all';
-        let taskFilter = 'all';
-        let editingTaskId = null;
+        let openVideoPreviews = new Set(); // Lưu ID các video đang mở xem trước trực tiếp
 
         const todayObj = new Date();
         let currentCalYear = todayObj.getFullYear();
-        let currentCalMonth = todayObj.getMonth(); // 0..11
+        let currentCalMonth = todayObj.getMonth();
         let selectedDateKey = formatDateKey(todayObj);
 
+        let noteInputMode = 'checklist';
+        let selectedNoteColor = 'white';
+        let editingNoteId = null;
+
         /* ===================================================================
-           3. TOAST & MODAL XÁC NHẬN TÙY CHỈNH
+           4. TOAST & MODAL XÁC NHẬN
         =================================================================== */
         let toastTimer = null;
         function showToast(message, type = 'success') {
             const box = document.getElementById('toast-box');
             const text = document.getElementById('toast-text');
             const dot = document.getElementById('toast-dot');
-
             text.textContent = message;
             dot.className = 'w-2.5 h-2.5 rounded-full shrink-0 ' + (
-                type === 'error' ? 'bg-rose-400' : type === 'info' ? 'bg-sky-400' : 'bg-emerald-400'
+                type === 'error' ? 'bg-rose-400' : 'bg-emerald-400'
             );
-
             box.classList.remove('translate-y-20', 'opacity-0');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => {
-                box.classList.add('translate-y-20', 'opacity-0');
-            }, 2800);
+            toastTimer = setTimeout(() => box.classList.add('translate-y-20', 'opacity-0'), 2600);
         }
 
         function openConfirmModal({ title, description, buttons }) {
             document.getElementById('confirm-modal-title').textContent = title;
             document.getElementById('confirm-modal-desc').textContent = description;
-
             const actionsEl = document.getElementById('confirm-modal-actions');
             actionsEl.innerHTML = '';
 
             buttons.forEach(btn => {
-                const buttonEl = document.createElement('button');
-                buttonEl.type = 'button';
-                buttonEl.textContent = btn.label;
-                buttonEl.className = btn.className || 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
-                buttonEl.onclick = () => {
+                const el = document.createElement('button');
+                el.type = 'button';
+                el.textContent = btn.label;
+                el.className = btn.className || 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition';
+                el.onclick = () => {
                     closeConfirmModal();
                     if (typeof btn.onClick === 'function') btn.onClick();
                 };
-                actionsEl.appendChild(buttonEl);
+                actionsEl.appendChild(el);
             });
-
             document.getElementById('confirm-modal').classList.remove('hidden');
         }
 
@@ -744,66 +603,59 @@
             document.getElementById('confirm-modal').classList.add('hidden');
         }
 
-        function handleModalBackdropClick(event, modalId, closeFn) {
-            if (event.target.id === modalId) {
-                closeFn();
-            }
-        }
-
-        function confirmResetDemoData() {
+        /* ===================================================================
+           5. XÓA HẾT DỮ LIỆU & SAO LƯU / NHẬP JSON
+        =================================================================== */
+        function confirmClearAllData() {
             openConfirmModal({
-                title: 'Khôi phục dữ liệu mẫu?',
-                description: 'Toàn bộ dữ liệu hiện tại sẽ được thay thế bằng dữ liệu mẫu ban đầu. Bạn nên bấm "Xuất sao lưu" trước nếu muốn giữ lại dữ liệu cũ.',
+                title: 'Xóa hết toàn bộ dữ liệu?',
+                description: 'Hành động này sẽ xóa sạch toàn bộ Video, Chi tiêu, Vay & Nợ và Việc cần làm đang lưu trên trình duyệt này. Bạn không thể hoàn tác nếu chưa Xuất sao lưu.',
                 buttons: [
-                    { label: 'Hủy', className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition' },
+                    { label: 'Hủy' },
                     {
-                        label: 'Khôi phục mẫu',
+                        label: 'Xóa sạch tất cả',
                         className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-700 text-white transition',
                         onClick: () => {
-                            appData = createStarterData();
-                            saveAppData();
+                            try {
+                                localStorage.removeItem(STORAGE_KEY);
+                            } catch (e) {}
+                            appData = createEmptyData();
+                            openVideoPreviews.clear();
+                            editingNoteId = null;
                             renderAll();
-                            showToast('Đã khôi phục dữ liệu mẫu!');
+                            showToast('Đã xóa sạch toàn bộ dữ liệu!');
                         }
                     }
                 ]
             });
         }
 
-        /* ===================================================================
-           4. SAO LƯU & KHÔI PHỤC DỮ LIỆU JSON (PC <-> ĐIỆN THOẠI)
-        =================================================================== */
         function exportBackupJSON() {
             try {
                 const payload = {
                     app: 'Sổ Tay Cá Nhân',
-                    version: 1,
+                    version: 2,
                     exportedAt: new Date().toISOString(),
                     data: appData
                 };
-                const jsonString = JSON.stringify(payload, null, 2);
-                const blob = new Blob([jsonString], { type: 'application/json;charset=utf-8' });
+                const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
                 const url = URL.createObjectURL(blob);
-
                 const todayStr = formatDateKey(new Date());
                 const a = document.createElement('a');
                 a.href = url;
-                a.download = `sotay-canhan-backup-${todayStr}.json`;
+                a.download = `sotay-canhan-${todayStr}.json`;
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
                 URL.revokeObjectURL(url);
-
-                showToast(`Đã tải xuống tệp sao lưu ngày ${formatDateVN(todayStr)}!`);
+                showToast('Đã tải tệp sao lưu .json!');
             } catch (err) {
-                console.error('Lỗi xuất sao lưu:', err);
-                showToast('Có lỗi khi tạo tệp sao lưu.', 'error');
+                showToast('Lỗi khi xuất tệp sao lưu.', 'error');
             }
         }
 
         function handleImportFileSelect(event) {
             const file = event.target.files?.[0];
-            // Đặt lại input để có thể chọn lại cùng 1 file nếu cần
             event.target.value = '';
             if (!file) return;
 
@@ -811,85 +663,65 @@
             reader.onload = (e) => {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    const incoming = normalizeData(parsed.data ? parsed.data : parsed);
-
-                    const totalItems =
-                        incoming.videos.length +
-                        incoming.expenses.length +
-                        incoming.debts.length +
-                        incoming.tasks.length;
-
-                    if (totalItems === 0) {
-                        showToast('Tệp JSON không chứa dữ liệu sổ tay hợp lệ.', 'error');
-                        return;
-                    }
+                    const raw = parsed.data ? parsed.data : parsed;
+                    const incoming = normalizeData(raw);
 
                     openConfirmModal({
-                        title: 'Xác nhận nhập dữ liệu sao lưu',
-                        description: `Tìm thấy ${incoming.videos.length} video, ${incoming.expenses.length} khoản chi, ${incoming.debts.length} mục vay/nợ và ${incoming.tasks.length} việc cần làm. Bạn muốn gộp thêm vào dữ liệu hiện có hay ghi đè toàn bộ?`,
+                        title: 'Nhập dữ liệu từ tệp sao lưu',
+                        description: `Tệp chứa ${incoming.videos.length} video, ${incoming.expenses.length} khoản chi, ${incoming.debts.length} mục vay/nợ và ${incoming.notes.length} ghi chú. Bạn muốn gộp thêm hay ghi đè toàn bộ?`,
                         buttons: [
                             { label: 'Hủy' },
                             {
                                 label: 'Gộp thêm',
                                 className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition',
-                                onClick: () => mergeImportedData(incoming)
+                                onClick: () => {
+                                    const mergeById = (oldList, newList) => {
+                                        const map = new Map();
+                                        oldList.forEach(i => map.set(i.id, i));
+                                        newList.forEach(i => {
+                                            const item = i.id ? i : { ...i, id: generateId('imp') };
+                                            map.set(item.id, item);
+                                        });
+                                        return Array.from(map.values());
+                                    };
+                                    appData = {
+                                        videos: mergeById(appData.videos, incoming.videos),
+                                        expenses: mergeById(appData.expenses, incoming.expenses),
+                                        debts: mergeById(appData.debts, incoming.debts),
+                                        notes: mergeById(appData.notes, incoming.notes)
+                                    };
+                                    saveAppData();
+                                    renderAll();
+                                    showToast('Đã gộp dữ liệu sao lưu!');
+                                }
                             },
                             {
                                 label: 'Ghi đè toàn bộ',
                                 className: 'px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition',
-                                onClick: () => replaceImportedData(incoming)
+                                onClick: () => {
+                                    appData = incoming;
+                                    saveAppData();
+                                    renderAll();
+                                    showToast('Đã khôi phục dữ liệu từ tệp sao lưu!');
+                                }
                             }
                         ]
                     });
                 } catch (err) {
-                    console.error('Lỗi đọc tệp JSON:', err);
-                    showToast('Tệp không đúng định dạng JSON hợp lệ.', 'error');
+                    showToast('Tệp JSON không hợp lệ.', 'error');
                 }
             };
             reader.readAsText(file);
         }
 
-        function mergeById(existingList, incomingList) {
-            const map = new Map();
-            existingList.forEach(item => map.set(item.id, item));
-            incomingList.forEach(item => {
-                const safeItem = item.id ? item : { ...item, id: generateId('imp') };
-                map.set(safeItem.id, safeItem);
-            });
-            return Array.from(map.values());
-        }
-
-        function mergeImportedData(incoming) {
-            appData = {
-                videos: mergeById(appData.videos, incoming.videos),
-                expenses: mergeById(appData.expenses, incoming.expenses),
-                debts: mergeById(appData.debts, incoming.debts),
-                tasks: mergeById(appData.tasks, incoming.tasks)
-                // === THÊM TAB MỚI TẠI ĐÂY ===
-            };
-            saveAppData();
-            renderAll();
-            showToast('Đã gộp dữ liệu sao lưu thành công!');
-        }
-
-        function replaceImportedData(incoming) {
-            appData = incoming;
-            saveAppData();
-            renderAll();
-            showToast('Đã khôi phục toàn bộ dữ liệu từ tệp sao lưu!');
-        }
-
         /* ===================================================================
-           5. CHUYỂN TAB CHÍNH
+           6. CHUYỂN TAB
         =================================================================== */
         function switchTab(tabName) {
             activeTab = tabName;
-
-            document.querySelectorAll('.tab-section').forEach(section => {
-                section.classList.add('hidden');
-            });
-            const targetSection = document.getElementById(`tab-${tabName}`);
-            if (targetSection) targetSection.classList.remove('hidden');
+            document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabName}`);
+            if (target) target.classList.remove('hidden');
 
             document.querySelectorAll('.tab-btn').forEach(btn => {
                 btn.classList.remove('bg-white', 'text-indigo-600', 'shadow-sm');
@@ -903,16 +735,16 @@
         }
 
         /* ===================================================================
-           6. MODULE TAB 1: VIDEO XEM SAU
+           7. TAB 1: VIDEO XEM SAU (XEM TRƯỚC TRỰC TIẾP TRÊN THẺ)
         =================================================================== */
         function extractYouTubeId(url) {
-            try {
-                const regex = /(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
-                const match = url.match(regex);
-                return match ? match[1] : null;
-            } catch {
-                return null;
-            }
+            const match = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            return match ? match[1] : null;
+        }
+
+        function extractVimeoId(url) {
+            const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+            return match ? match[1] : null;
         }
 
         function isDirectVideoUrl(url) {
@@ -929,11 +761,13 @@
             if (!url) return;
 
             const ytId = extractYouTubeId(url);
+            const vimeoId = extractVimeoId(url);
             let title = titleEl.value.trim();
             if (!title) {
-                if (ytId) title = 'Video YouTube đã lưu';
-                else if (isDirectVideoUrl(url)) title = 'Video trực tiếp (MP4/WebM)';
-                else title = 'Liên kết video đã lưu';
+                if (ytId) title = 'Video YouTube';
+                else if (vimeoId) title = 'Video Vimeo';
+                else if (isDirectVideoUrl(url)) title = 'Video MP4 trực tiếp';
+                else title = 'Link video đã lưu';
             }
 
             appData.videos.unshift({
@@ -958,6 +792,15 @@
             renderVideos();
         }
 
+        function toggleVideoPreview(id) {
+            if (openVideoPreviews.has(id)) {
+                openVideoPreviews.delete(id);
+            } else {
+                openVideoPreviews.add(id);
+            }
+            renderVideos();
+        }
+
         function toggleVideoWatched(id) {
             const item = appData.videos.find(v => v.id === id);
             if (!item) return;
@@ -968,64 +811,16 @@
 
         function deleteVideo(id) {
             appData.videos = appData.videos.filter(v => v.id !== id);
+            openVideoPreviews.delete(id);
             saveAppData();
             renderVideos();
-            showToast('Đã xóa video khỏi danh sách.');
-        }
-
-        function openVideoModal(id) {
-            const video = appData.videos.find(v => v.id === id);
-            if (!video) return;
-
-            const stage = document.getElementById('modal-video-stage');
-            document.getElementById('modal-video-title').textContent = video.title;
-            document.getElementById('modal-video-note').textContent = video.note ? `Ghi chú: ${video.note}` : video.url;
-            document.getElementById('modal-video-external').href = video.url;
-
-            const ytId = extractYouTubeId(video.url);
-            if (ytId) {
-                stage.innerHTML = `
-                    <iframe class="w-full h-full"
-                        src="https://www.youtube.com/embed/${ytId}?autoplay=1"
-                        title="${escapeHTML(video.title)}"
-                        frameborder="0"
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowfullscreen>
-                    </iframe>`;
-            } else if (isDirectVideoUrl(video.url)) {
-                stage.innerHTML = `
-                    <video class="w-full h-full bg-black" controls autoplay playsinline>
-                        <source src="${escapeHTML(video.url)}">
-                        Trình duyệt không hỗ trợ định dạng video này.
-                    </video>`;
-            } else {
-                stage.innerHTML = `
-                    <div class="text-center p-6 sm:p-8 text-white space-y-3 max-w-md">
-                        <div class="w-14 h-14 rounded-2xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center mx-auto">
-                            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
-                            </svg>
-                        </div>
-                        <p class="text-sm text-slate-300">Liên kết này không phải YouTube hoặc tệp MP4 trực tiếp nên không thể nhúng phát sẵn.</p>
-                        <a href="${escapeHTML(video.url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition">
-                            Mở liên kết ↗
-                        </a>
-                    </div>`;
-            }
-
-            document.getElementById('video-preview-modal').classList.remove('hidden');
-        }
-
-        function closeVideoModal() {
-            document.getElementById('modal-video-stage').innerHTML = '';
-            document.getElementById('video-preview-modal').classList.add('hidden');
+            showToast('Đã xóa video.');
         }
 
         function renderVideos() {
-            // Cập nhật giao diện nút lọc
-            ['all', 'unwatched', 'watched'].forEach(key => {
-                const btn = document.getElementById(`vfilter-${key}`);
-                btn.className = key === videoFilter
+            ['all', 'unwatched', 'watched'].forEach(k => {
+                const btn = document.getElementById(`vfilter-${k}`);
+                btn.className = k === videoFilter
                     ? 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition'
                     : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
             });
@@ -1036,61 +831,77 @@
                 return true;
             });
 
-            document.getElementById('video-count-badge').textContent = `Hiển thị ${filtered.length} / ${appData.videos.length} video`;
+            document.getElementById('video-count-badge').textContent = `${filtered.length} / ${appData.videos.length} video`;
 
             const grid = document.getElementById('video-grid');
             if (filtered.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500 text-sm">
-                        Chưa có video nào trong mục này. Hãy dán link vào ô phía trên để lưu!
+                    <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
+                        <p class="text-sm font-semibold text-slate-700">Chưa có video nào</p>
+                        <p class="text-xs text-slate-400 mt-1">Dán link YouTube, Shorts, Vimeo hoặc MP4 vào ô phía trên để lưu và xem trước.</p>
                     </div>`;
                 return;
             }
 
             grid.innerHTML = filtered.map(v => {
                 const ytId = extractYouTubeId(v.url);
-                const directMp4 = isDirectVideoUrl(v.url);
-                const thumb = ytId
-                    ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
-                    : `https://placehold.co/640x360/1e293b/f8fafc?text=${encodeURIComponent(directMp4 ? 'Video MP4' : 'Liên kết Video')}`;
+                const vimeoId = extractVimeoId(v.url);
+                const isMp4 = isDirectVideoUrl(v.url);
+                const isPreviewOpen = openVideoPreviews.has(v.id);
 
-                const badge = ytId
-                    ? '<span class="absolute bottom-2.5 right-2.5 bg-red-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">YouTube</span>'
-                    : directMp4
-                        ? '<span class="absolute bottom-2.5 right-2.5 bg-indigo-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">MP4</span>'
-                        : '<span class="absolute bottom-2.5 right-2.5 bg-slate-800/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-md shadow">Web Link</span>';
-
-                return `
-                    <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col transition hover:shadow-md ${v.watched ? 'opacity-75' : ''}">
-                        <!-- Thumbnail xem trước -->
-                        <div class="relative aspect-video bg-slate-900 group cursor-pointer" onclick="openVideoModal('${v.id}')">
+                let mediaHtml = '';
+                if (isPreviewOpen) {
+                    if (ytId) {
+                        mediaHtml = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?autoplay=1" title="${escapeHTML(v.title)}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                    } else if (vimeoId) {
+                        mediaHtml = `<iframe class="w-full h-full" src="https://player.vimeo.com/video/${vimeoId}?autoplay=1" title="${escapeHTML(v.title)}" frameborder="0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+                    } else if (isMp4) {
+                        mediaHtml = `<video class="w-full h-full bg-black" controls autoplay playsinline><source src="${escapeHTML(v.url)}"></video>`;
+                    } else {
+                        mediaHtml = `
+                            <div class="w-full h-full flex flex-col items-center justify-center p-4 text-center text-white bg-slate-900 gap-2">
+                                <p class="text-xs text-slate-300">Link này không hỗ trợ nhúng trực tiếp.</p>
+                                <a href="${escapeHTML(v.url)}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-xs font-semibold">Mở tab mới ↗</a>
+                            </div>`;
+                    }
+                } else {
+                    const thumb = ytId
+                        ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
+                        : `https://placehold.co/640x360/1e293b/f8fafc?text=${encodeURIComponent(vimeoId ? 'Vimeo Video' : isMp4 ? 'Video MP4' : 'Link Video')}`;
+                    mediaHtml = `
+                        <div class="relative w-full h-full cursor-pointer group" onclick="toggleVideoPreview('${v.id}')">
                             <img src="${thumb}" alt="${escapeHTML(v.title)}" onerror="this.src='https://placehold.co/640x360/1e293b/f8fafc?text=Video'" class="w-full h-full object-cover">
                             <div class="absolute inset-0 bg-black/30 group-hover:bg-black/45 transition flex items-center justify-center">
                                 <div class="w-12 h-12 rounded-full bg-indigo-600/95 text-white flex items-center justify-center shadow-lg group-hover:scale-110 transition">
-                                    <svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M8 5v14l11-7z"/>
-                                    </svg>
+                                    <svg class="w-6 h-6 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                 </div>
                             </div>
                             ${v.watched ? '<span class="absolute top-2.5 left-2.5 bg-emerald-600 text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full shadow">Đã xem</span>' : ''}
-                            ${badge}
-                        </div>
+                        </div>`;
+                }
 
-                        <!-- Nội dung & Nút thao tác -->
+                return `
+                    <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col transition hover:shadow-md ${v.watched ? 'opacity-75' : ''}">
+                        <div class="aspect-video bg-slate-950 w-full overflow-hidden">
+                            ${mediaHtml}
+                        </div>
                         <div class="p-4 flex-1 flex flex-col justify-between gap-3">
                             <div>
-                                <h3 class="font-bold text-slate-900 text-sm leading-snug line-clamp-2 ${v.watched ? 'line-through text-slate-500' : ''}">${escapeHTML(v.title)}</h3>
+                                <div class="flex items-start justify-between gap-2">
+                                    <h3 class="font-bold text-slate-900 text-sm leading-snug line-clamp-2 ${v.watched ? 'line-through text-slate-500' : ''}">${escapeHTML(v.title)}</h3>
+                                    <a href="${escapeHTML(v.url)}" target="_blank" rel="noopener noreferrer" title="Mở link gốc" class="text-xs text-indigo-600 hover:underline shrink-0 font-semibold">↗</a>
+                                </div>
                                 ${v.note ? `<p class="mt-1.5 inline-block text-xs bg-indigo-50 text-indigo-700 font-medium px-2.5 py-0.5 rounded-lg">${escapeHTML(v.note)}</p>` : ''}
                             </div>
 
                             <div class="flex items-center gap-2 pt-2.5 border-t border-slate-100">
-                                <button type="button" onclick="openVideoModal('${v.id}')" class="flex-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold py-2 px-3 rounded-xl transition">
-                                    ▶ Xem trước
+                                <button type="button" onclick="toggleVideoPreview('${v.id}')" class="flex-1 text-xs font-semibold py-2 px-3 rounded-xl transition ${isPreviewOpen ? 'bg-slate-800 text-white hover:bg-slate-900' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700'}">
+                                    ${isPreviewOpen ? 'Thu gọn' : '▶ Xem trước'}
                                 </button>
                                 <button type="button" onclick="toggleVideoWatched('${v.id}')" class="px-2.5 py-2 rounded-xl text-xs font-semibold border transition ${v.watched ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}">
                                     ${v.watched ? 'Chưa xem' : '✓ Đã xem'}
                                 </button>
-                                <button type="button" onclick="deleteVideo('${v.id}')" title="Xóa video" class="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition">
+                                <button type="button" onclick="deleteVideo('${v.id}')" title="Xóa" class="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                     </svg>
@@ -1102,9 +913,9 @@
         }
 
         /* ===================================================================
-           7. MODULE TAB 2: CHI TIÊU THEO LỊCH THÁNG
+           8. TAB 2: CHI TIÊU THEO LỊCH THÁNG
         =================================================================== */
-        const CATEGORY_BAR_COLORS = {
+        const CATEGORY_COLORS = {
             'Ăn uống': 'bg-orange-500',
             'Di chuyển': 'bg-sky-500',
             'Mua sắm': 'bg-pink-500',
@@ -1121,7 +932,6 @@
                 currentCalMonth = 11;
                 currentCalYear--;
             }
-            // Chọn ngày mùng 1 của tháng mới chuyển tới
             selectedDateKey = formatDateKey(new Date(currentCalYear, currentCalMonth, 1));
             renderExpenses();
         }
@@ -1137,7 +947,6 @@
         function selectCalendarDate(dateKey) {
             selectedDateKey = dateKey;
             renderExpenses();
-            // Trên màn hình điện thoại, cuộn nhẹ xuống bảng chi tiết ngày
             if (window.innerWidth < 1024) {
                 document.getElementById('daily-expense-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
@@ -1165,7 +974,7 @@
             nameEl.value = '';
             amountEl.value = '';
             renderExpenses();
-            showToast('Đã thêm khoản chi tiêu!');
+            showToast('Đã thêm khoản chi!');
         }
 
         function deleteExpense(id) {
@@ -1179,104 +988,114 @@
             const monthPadded = String(currentCalMonth + 1).padStart(2, '0');
             document.getElementById('calendar-month-title').textContent = `Tháng ${monthPadded} / ${currentCalYear}`;
 
-            // Lọc khoản chi của tháng hiện tại
+            // Khoản chi tháng đang chọn
             const monthPrefix = `${currentCalYear}-${monthPadded}-`;
             const monthExpenses = appData.expenses.filter(e => e.date && e.date.startsWith(monthPrefix));
+            const totalMonth = monthExpenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+            const activeDays = new Set(monthExpenses.map(e => e.date)).size;
+            const avgDay = activeDays > 0 ? Math.round(totalMonth / activeDays) : 0;
 
-            // Tính toán 4 chỉ số Dashboard
-            const totalMonth = monthExpenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
-            const activeDaySet = new Set(monthExpenses.map(e => e.date));
-            const activeDays = activeDaySet.size;
-            const avgPerActiveDay = activeDays > 0 ? Math.round(totalMonth / activeDays) : 0;
-            const maxExpense = monthExpenses.reduce((best, cur) => (cur.amount > best.amount ? cur : best), { amount: 0, name: 'Chưa có dữ liệu' });
+            // So sánh với tháng trước
+            let prevYear = currentCalYear;
+            let prevMonth = currentCalMonth - 1;
+            if (prevMonth < 0) {
+                prevMonth = 11;
+                prevYear--;
+            }
+            const prevPrefix = `${prevYear}-${String(prevMonth + 1).padStart(2, '0')}-`;
+            const prevTotal = appData.expenses
+                .filter(e => e.date && e.date.startsWith(prevPrefix))
+                .reduce((s, e) => s + Number(e.amount || 0), 0);
 
             document.getElementById('kpi-month-total').textContent = formatVND(totalMonth);
             document.getElementById('kpi-active-days').textContent = `${activeDays} ngày`;
-            document.getElementById('kpi-daily-avg').textContent = formatVND(avgPerActiveDay);
-            document.getElementById('kpi-max-item').textContent = maxExpense.amount > 0 ? formatVND(maxExpense.amount) : '0 đ';
-            document.getElementById('kpi-max-label').textContent = maxExpense.amount > 0 ? `${maxExpense.name} (${formatDateVN(maxExpense.date)})` : 'Chưa có dữ liệu';
+            document.getElementById('kpi-daily-avg').textContent = formatVND(avgDay);
 
-            // Vẽ thanh phân bổ danh mục
+            const compareEl = document.getElementById('kpi-prev-compare');
+            const subEl = document.getElementById('kpi-prev-sub');
+            subEl.textContent = `Tháng trước: ${formatVND(prevTotal)}`;
+
+            const diffMonth = totalMonth - prevTotal;
+            if (prevTotal === 0 && totalMonth === 0) {
+                compareEl.textContent = '0 đ';
+                compareEl.className = 'text-base sm:text-lg font-extrabold text-slate-600 mt-1 truncate';
+            } else if (diffMonth > 0) {
+                const pct = prevTotal > 0 ? ` (+${Math.round((diffMonth / prevTotal) * 100)}%)` : '';
+                compareEl.textContent = `+${formatVND(diffMonth)}${pct}`;
+                compareEl.className = 'text-base sm:text-lg font-extrabold text-rose-600 mt-1 truncate';
+            } else if (diffMonth < 0) {
+                const pct = prevTotal > 0 ? ` (${Math.round((diffMonth / prevTotal) * 100)}%)` : '';
+                compareEl.textContent = `${formatVND(diffMonth)}${pct}`;
+                compareEl.className = 'text-base sm:text-lg font-extrabold text-emerald-600 mt-1 truncate';
+            } else {
+                compareEl.textContent = 'Bằng tháng trước';
+                compareEl.className = 'text-base sm:text-lg font-extrabold text-slate-700 mt-1 truncate';
+            }
+
+            // Thanh phân bổ danh mục
             const catMap = {};
             monthExpenses.forEach(e => {
                 const cat = e.category || 'Khác';
                 catMap[cat] = (catMap[cat] || 0) + Number(e.amount || 0);
             });
-
             const barEl = document.getElementById('expense-category-bar');
             const legendEl = document.getElementById('expense-category-legend');
+
             if (totalMonth === 0) {
                 barEl.innerHTML = '<div class="w-full h-full bg-slate-200"></div>';
-                legendEl.innerHTML = '<span class="text-slate-400">Chưa có khoản chi nào trong tháng này.</span>';
+                legendEl.innerHTML = '<span class="text-slate-400">Chưa có chi tiêu nào trong tháng này.</span>';
             } else {
-                const sortedCats = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
-                barEl.innerHTML = sortedCats.map(([cat, amt]) => {
+                const sorted = Object.entries(catMap).sort((a, b) => b[1] - a[1]);
+                barEl.innerHTML = sorted.map(([cat, amt]) => {
                     const pct = ((amt / totalMonth) * 100).toFixed(1);
-                    const color = CATEGORY_BAR_COLORS[cat] || 'bg-slate-400';
-                    return `<div class="${color} h-full" style="width: ${pct}%" title="${cat}: ${formatVND(amt)} (${pct}%)"></div>`;
+                    return `<div class="${CATEGORY_COLORS[cat] || 'bg-slate-400'} h-full" style="width:${pct}%" title="${cat}: ${formatVND(amt)}"></div>`;
                 }).join('');
-
-                legendEl.innerHTML = sortedCats.map(([cat, amt]) => {
+                legendEl.innerHTML = sorted.map(([cat, amt]) => {
                     const pct = Math.round((amt / totalMonth) * 100);
-                    const color = CATEGORY_BAR_COLORS[cat] || 'bg-slate-400';
-                    return `
-                        <span class="inline-flex items-center gap-1.5">
-                            <span class="w-2.5 h-2.5 rounded-full ${color}"></span>
-                            <strong class="text-slate-700">${escapeHTML(cat)}:</strong> ${formatVND(amt)} (${pct}%)
-                        </span>`;
+                    return `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full ${CATEGORY_COLORS[cat] || 'bg-slate-400'}"></span><strong class="text-slate-700">${escapeHTML(cat)}:</strong> ${formatVND(amt)} (${pct}%)</span>`;
                 }).join('');
             }
 
-            // Tính tổng chi tiêu của từng ngày trong tháng
+            // Tổng từng ngày
             const dailyTotals = {};
             monthExpenses.forEach(e => {
                 dailyTotals[e.date] = (dailyTotals[e.date] || 0) + Number(e.amount || 0);
             });
 
-            // Vẽ lưới lịch 7 cột bắt đầu từ Thứ 2
-            const firstWeekday = new Date(currentCalYear, currentCalMonth, 1).getDay(); // CN=0, T2=1..T7=6
+            // Lưới lịch tháng (T2 - CN)
+            const firstWeekday = new Date(currentCalYear, currentCalMonth, 1).getDay();
             const startOffset = firstWeekday === 0 ? 6 : firstWeekday - 1;
             const daysInMonth = new Date(currentCalYear, currentCalMonth + 1, 0).getDate();
             const todayKey = formatDateKey(new Date());
 
-            let cellsHtml = '';
+            let cells = '';
             for (let i = 0; i < startOffset; i++) {
-                cellsHtml += '<div class="h-16 sm:h-20 rounded-xl bg-slate-50/70"></div>';
+                cells += '<div class="h-16 sm:h-20 rounded-xl bg-slate-50/70"></div>';
             }
-
             for (let d = 1; d <= daysInMonth; d++) {
                 const dateKey = `${currentCalYear}-${monthPadded}-${String(d).padStart(2, '0')}`;
                 const dayTotal = dailyTotals[dateKey] || 0;
                 const isToday = dateKey === todayKey;
                 const isSelected = dateKey === selectedDateKey;
 
-                let cellStyle = 'h-16 sm:h-20 rounded-xl p-1.5 sm:p-2 flex flex-col justify-between cursor-pointer transition border ';
-                if (isSelected) {
-                    cellStyle += 'bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-300';
-                } else if (isToday) {
-                    cellStyle += 'bg-indigo-50 text-indigo-900 border-indigo-400';
-                } else if (dayTotal > 0) {
-                    cellStyle += 'bg-rose-50/60 hover:bg-rose-50 text-slate-800 border-rose-200';
-                } else {
-                    cellStyle += 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200/80';
-                }
+                let cls = 'h-16 sm:h-20 rounded-xl p-1.5 sm:p-2 flex flex-col justify-between cursor-pointer transition border text-left ';
+                if (isSelected) cls += 'bg-indigo-600 text-white border-indigo-600 shadow-md ring-2 ring-indigo-300';
+                else if (isToday) cls += 'bg-indigo-50 text-indigo-900 border-indigo-400';
+                else if (dayTotal > 0) cls += 'bg-rose-50/60 hover:bg-rose-50 text-slate-800 border-rose-200';
+                else cls += 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200/80';
 
-                cellsHtml += `
-                    <button type="button" onclick="selectCalendarDate('${dateKey}')" class="${cellStyle} text-left">
+                cells += `
+                    <button type="button" onclick="selectCalendarDate('${dateKey}')" class="${cls}">
                         <div class="flex items-center justify-between w-full">
                             <span class="text-xs sm:text-sm font-bold">${d}</span>
                             ${isToday ? `<span class="text-[9px] font-bold px-1 rounded ${isSelected ? 'bg-indigo-500 text-white' : 'bg-indigo-600 text-white'}">Nay</span>` : ''}
                         </div>
-                        ${dayTotal > 0 ? `
-                            <span class="w-full text-center text-[10px] sm:text-xs font-bold truncate px-1 py-0.5 rounded-md ${isSelected ? 'bg-indigo-500 text-white' : 'bg-rose-100 text-rose-700'}">
-                                -${formatCompactVND(dayTotal)}
-                            </span>
-                        ` : '<span class="h-4"></span>'}
+                        ${dayTotal > 0 ? `<span class="w-full text-center text-[10px] sm:text-xs font-bold truncate px-1 py-0.5 rounded-md ${isSelected ? 'bg-indigo-500 text-white' : 'bg-rose-100 text-rose-700'}">-${formatCompactVND(dayTotal)}</span>` : '<span class="h-4"></span>'}
                     </button>`;
             }
-            document.getElementById('calendar-grid').innerHTML = cellsHtml;
+            document.getElementById('calendar-grid').innerHTML = cells;
 
-            // Hiển thị bảng chi tiết cho ngày đang chọn
+            // Chi tiết ngày đang chọn
             document.getElementById('selected-date-heading').textContent = `Ngày ${formatDateVN(selectedDateKey)}`;
             const dayItems = appData.expenses.filter(e => e.date === selectedDateKey);
             const daySum = dayItems.reduce((s, e) => s + Number(e.amount || 0), 0);
@@ -1284,20 +1103,17 @@
 
             const listEl = document.getElementById('daily-expense-list');
             if (dayItems.length === 0) {
-                listEl.innerHTML = `
-                    <div class="text-center py-6 text-xs text-slate-400 bg-slate-50/60 rounded-xl border border-dashed border-slate-200">
-                        Chưa có khoản chi nào trong ngày ${formatDateVN(selectedDateKey)}.
-                    </div>`;
+                listEl.innerHTML = `<div class="text-center py-6 text-xs text-slate-400 bg-slate-50/60 rounded-xl border border-dashed border-slate-200">Chưa có khoản chi nào trong ngày ${formatDateVN(selectedDateKey)}.</div>`;
             } else {
                 listEl.innerHTML = dayItems.map(item => `
                     <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200/80">
                         <div class="min-w-0">
                             <p class="text-sm font-semibold text-slate-800 truncate">${escapeHTML(item.name)}</p>
-                            <span class="inline-block text-[11px] font-medium text-slate-500">${escapeHTML(item.category || 'Khác')}</span>
+                            <span class="text-[11px] font-medium text-slate-500">${escapeHTML(item.category || 'Khác')}</span>
                         </div>
                         <div class="flex items-center gap-2 shrink-0">
                             <span class="text-sm font-bold text-rose-600">-${formatVND(item.amount)}</span>
-                            <button type="button" onclick="deleteExpense('${item.id}')" title="Xóa khoản chi" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                            <button type="button" onclick="deleteExpense('${item.id}')" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
                                 </svg>
@@ -1308,7 +1124,7 @@
         }
 
         /* ===================================================================
-           8. MODULE TAB 3: VAY & NỢ (HỘP ĐỎ & HỘP XANH)
+           9. TAB 3: VAY & NỢ (HỘP ĐỎ & HỘP XANH)
         =================================================================== */
         function addDebt(event, type) {
             event.preventDefault();
@@ -1336,7 +1152,7 @@
             amountEl.value = '';
             noteEl.value = '';
             renderDebts();
-            showToast(type === 'borrow' ? 'Đã thêm vào hộp Vay!' : 'Đã thêm vào hộp Nợ!');
+            showToast(type === 'borrow' ? 'Đã thêm khoản Vay!' : 'Đã thêm khoản Nợ!');
         }
 
         function toggleDebtPaid(id) {
@@ -1351,7 +1167,7 @@
             appData.debts = appData.debts.filter(d => d.id !== id);
             saveAppData();
             renderDebts();
-            showToast('Đã xóa mục vay/nợ.');
+            showToast('Đã xóa mục này.');
         }
 
         function renderDebts() {
@@ -1364,7 +1180,6 @@
 
             document.getElementById('summary-borrow-total').textContent = formatVND(totalBorrow);
             document.getElementById('box-borrow-total').textContent = formatVND(totalBorrow);
-
             document.getElementById('summary-lend-total').textContent = formatVND(totalLend);
             document.getElementById('box-lend-total').textContent = formatVND(totalLend);
 
@@ -1374,250 +1189,270 @@
                 diff > 0 ? 'text-emerald-600' : diff < 0 ? 'text-red-600' : 'text-slate-700'
             );
 
-            const buildDebtCards = (items, isBorrow) => {
+            const buildCards = (items, isBorrow) => {
                 if (items.length === 0) {
-                    return `<p class="text-center text-xs text-slate-500 py-6 bg-white/60 rounded-xl border border-dashed ${isBorrow ? 'border-red-300' : 'border-emerald-300'}">Chưa có mục nào trong hộp này.</p>`;
+                    return `<p class="text-center text-xs text-slate-500 py-6 bg-white/60 rounded-xl border border-dashed ${isBorrow ? 'border-red-300' : 'border-emerald-300'}">Chưa có khoản nào được ghi nhận.</p>`;
                 }
-
-                return items.map(item => {
-                    const borderClass = isBorrow ? 'border-red-200' : 'border-emerald-200';
-                    const amountColor = isBorrow ? 'text-red-600' : 'text-emerald-600';
-                    const checkColor = isBorrow ? 'accent-red-600' : 'accent-emerald-600';
-
-                    return `
-                        <div class="bg-white rounded-xl p-3.5 border ${borderClass} shadow-sm flex items-start justify-between gap-3 ${item.paid ? 'opacity-60' : ''}">
-                            <div class="flex items-start gap-2.5 min-w-0">
-                                <input type="checkbox" ${item.paid ? 'checked' : ''} onchange="toggleDebtPaid('${item.id}')" title="Đánh dấu đã thanh toán" class="mt-1 w-4 h-4 rounded cursor-pointer ${checkColor}">
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-2 flex-wrap">
-                                        <h4 class="font-bold text-slate-900 text-sm ${item.paid ? 'line-through text-slate-500' : ''}">${escapeHTML(item.person)}</h4>
-                                        ${item.date ? `<span class="text-[11px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md font-medium">${formatDateVN(item.date)}</span>` : ''}
-                                        ${item.paid ? '<span class="text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">Đã thanh toán</span>' : ''}
-                                    </div>
-                                    <p class="text-base font-extrabold ${amountColor} mt-0.5 ${item.paid ? 'line-through' : ''}">${formatVND(item.amount)}</p>
-                                    ${item.note ? `<p class="text-xs text-slate-500 mt-1 break-words">${escapeHTML(item.note)}</p>` : ''}
+                return items.map(item => `
+                    <div class="bg-white rounded-xl p-3.5 border ${isBorrow ? 'border-red-200' : 'border-emerald-200'} shadow-sm flex items-start justify-between gap-3 ${item.paid ? 'opacity-60' : ''}">
+                        <div class="flex items-start gap-2.5 min-w-0">
+                            <input type="checkbox" ${item.paid ? 'checked' : ''} onchange="toggleDebtPaid('${item.id}')" title="${isBorrow ? 'Đánh dấu đã trả' : 'Đánh dấu đã thu'}" class="mt-1 w-4 h-4 rounded cursor-pointer ${isBorrow ? 'accent-red-600' : 'accent-emerald-600'}">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <h4 class="font-bold text-slate-900 text-sm ${item.paid ? 'line-through text-slate-500' : ''}">${escapeHTML(item.person)}</h4>
+                                    ${item.date ? `<span class="text-[11px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md font-medium">${formatDateVN(item.date)}</span>` : ''}
+                                    ${item.paid ? `<span class="text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">${isBorrow ? 'Đã trả' : 'Đã thu'}</span>` : ''}
                                 </div>
+                                <p class="text-base font-extrabold ${isBorrow ? 'text-red-600' : 'text-emerald-600'} mt-0.5 ${item.paid ? 'line-through' : ''}">${formatVND(item.amount)}</p>
+                                ${item.note ? `<p class="text-xs text-slate-500 mt-1 break-words">${escapeHTML(item.note)}</p>` : ''}
                             </div>
-                            <button type="button" onclick="deleteDebt('${item.id}')" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                                </svg>
-                            </button>
-                        </div>`;
-                }).join('');
+                        </div>
+                        <button type="button" onclick="deleteDebt('${item.id}')" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>`).join('');
             };
 
-            document.getElementById('borrow-list').innerHTML = buildDebtCards(borrows, true);
-            document.getElementById('lend-list').innerHTML = buildDebtCards(lends, false);
+            document.getElementById('borrow-list').innerHTML = buildCards(borrows, true);
+            document.getElementById('lend-list').innerHTML = buildCards(lends, false);
         }
 
         /* ===================================================================
-           9. MODULE TAB 4: VIỆC CẦN LÀM (NOTE / TO-DO)
+           10. TAB 4: VIỆC CẦN LÀM (NOTE & CHECKLIST)
         =================================================================== */
-        const PRIORITY_CONFIG = {
-            normal: {
-                label: 'Bình thường',
-                badge: 'bg-slate-100 text-slate-700',
-                card: 'bg-white border-slate-200'
-            },
-            important: {
-                label: 'Quan trọng',
-                badge: 'bg-amber-200/80 text-amber-900',
-                card: 'bg-amber-50/90 border-amber-200'
-            },
-            urgent: {
-                label: 'Gấp',
-                badge: 'bg-rose-200/80 text-rose-900',
-                card: 'bg-rose-50/80 border-rose-200'
-            }
+        const NOTE_COLOR_CLASSES = {
+            white: 'bg-white border-slate-200',
+            yellow: 'bg-amber-50 border-amber-200',
+            mint: 'bg-emerald-50 border-emerald-200',
+            pink: 'bg-rose-50 border-rose-200',
+            sky: 'bg-sky-50 border-sky-200'
         };
 
-        function addTask(event) {
-            event.preventDefault();
-            const titleEl = document.getElementById('task-title');
-            const detailEl = document.getElementById('task-detail');
-            const priorityEl = document.getElementById('task-priority');
+        function setNoteInputMode(mode) {
+            noteInputMode = mode;
+            const btnCheck = document.getElementById('nmode-checklist');
+            const btnText = document.getElementById('nmode-text');
+            const bodyEl = document.getElementById('note-body');
 
+            if (mode === 'checklist') {
+                btnCheck.className = 'px-3 py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm font-semibold transition';
+                btnText.className = 'px-3 py-1.5 rounded-lg text-slate-600 transition';
+                bodyEl.placeholder = 'Nhập mỗi đầu việc trên 1 dòng...';
+            } else {
+                btnText.className = 'px-3 py-1.5 rounded-lg bg-white text-indigo-600 shadow-sm font-semibold transition';
+                btnCheck.className = 'px-3 py-1.5 rounded-lg text-slate-600 transition';
+                bodyEl.placeholder = 'Viết nội dung ghi chú tự do tại đây...';
+            }
+        }
+
+        function selectNoteColor(color) {
+            selectedNoteColor = color;
+            document.querySelectorAll('.note-color-dot').forEach(dot => {
+                if (dot.dataset.color === color) {
+                    dot.classList.add('ring-2', 'ring-indigo-500', 'ring-offset-1');
+                } else {
+                    dot.classList.remove('ring-2', 'ring-indigo-500', 'ring-offset-1');
+                }
+            });
+        }
+
+        function addNote(event) {
+            event.preventDefault();
+            const titleEl = document.getElementById('note-title');
+            const bodyEl = document.getElementById('note-body');
             const title = titleEl.value.trim();
+            const rawBody = bodyEl.value.trim();
             if (!title) return;
 
-            appData.tasks.unshift({
-                id: generateId('task'),
+            const newNote = {
+                id: generateId('note'),
                 title,
-                detail: detailEl.value.trim(),
-                priority: priorityEl.value,
+                mode: noteInputMode,
+                color: selectedNoteColor,
+                pinned: false,
                 done: false,
-                expanded: true,
                 createdAt: Date.now()
-            });
+            };
 
+            if (noteInputMode === 'checklist') {
+                newNote.items = rawBody.split('\n').map(l => l.trim()).filter(Boolean).map(text => ({ text, done: false }));
+            } else {
+                newNote.content = rawBody;
+            }
+
+            appData.notes.unshift(newNote);
             saveAppData();
             titleEl.value = '';
-            detailEl.value = '';
-            priorityEl.value = 'normal';
-            renderTasks();
-            showToast('Đã thêm việc cần làm!');
+            bodyEl.value = '';
+            renderNotes();
+            showToast('Đã lưu ghi chú!');
         }
 
-        function setTaskFilter(filter) {
-            taskFilter = filter;
-            renderTasks();
-        }
-
-        function toggleTaskDone(id) {
-            const task = appData.tasks.find(t => t.id === id);
-            if (!task) return;
-            task.done = !task.done;
+        function toggleNotePin(id) {
+            const note = appData.notes.find(n => n.id === id);
+            if (!note) return;
+            note.pinned = !note.pinned;
             saveAppData();
-            renderTasks();
+            renderNotes();
         }
 
-        function toggleTaskDetails(id) {
-            const task = appData.tasks.find(t => t.id === id);
-            if (!task) return;
-            task.expanded = !task.expanded;
+        function toggleNoteDone(id) {
+            const note = appData.notes.find(n => n.id === id);
+            if (!note) return;
+            note.done = !note.done;
             saveAppData();
-            renderTasks();
+            renderNotes();
         }
 
-        function startEditTask(id) {
-            editingTaskId = id;
-            renderTasks();
+        function toggleChecklistItem(noteId, idx) {
+            const note = appData.notes.find(n => n.id === noteId);
+            if (!note || !note.items || !note.items[idx]) return;
+            note.items[idx].done = !note.items[idx].done;
+            saveAppData();
+            renderNotes();
         }
 
-        function cancelEditTask() {
-            editingTaskId = null;
-            renderTasks();
-        }
-
-        function saveEditTask(event, id) {
+        function addQuickChecklistItem(event, noteId) {
             event.preventDefault();
-            const task = appData.tasks.find(t => t.id === id);
-            if (!task) return;
-
-            const newTitle = document.getElementById(`edit-title-${id}`).value.trim();
-            const newDetail = document.getElementById(`edit-detail-${id}`).value.trim();
-            const newPriority = document.getElementById(`edit-priority-${id}`).value;
-
-            if (!newTitle) return;
-            task.title = newTitle;
-            task.detail = newDetail;
-            task.priority = newPriority;
-            editingTaskId = null;
-
+            const input = event.target.querySelector('input');
+            const text = input.value.trim();
+            if (!text) return;
+            const note = appData.notes.find(n => n.id === noteId);
+            if (!note) return;
+            if (!Array.isArray(note.items)) note.items = [];
+            note.items.push({ text, done: false });
             saveAppData();
-            renderTasks();
+            renderNotes();
+        }
+
+        function startEditNote(id) {
+            editingNoteId = id;
+            renderNotes();
+        }
+
+        function cancelEditNote() {
+            editingNoteId = null;
+            renderNotes();
+        }
+
+        function saveEditNote(event, id) {
+            event.preventDefault();
+            const note = appData.notes.find(n => n.id === id);
+            if (!note) return;
+            const newTitle = document.getElementById(`edit-note-title-${id}`).value.trim();
+            const newBody = document.getElementById(`edit-note-body-${id}`).value.trim();
+            if (!newTitle) return;
+
+            note.title = newTitle;
+            if (note.mode === 'checklist') {
+                const oldMap = new Map((note.items || []).map(i => [i.text, i.done]));
+                note.items = newBody.split('\n').map(l => l.trim()).filter(Boolean).map(text => ({
+                    text,
+                    done: oldMap.get(text) || false
+                }));
+            } else {
+                note.content = newBody;
+            }
+            editingNoteId = null;
+            saveAppData();
+            renderNotes();
             showToast('Đã cập nhật ghi chú!');
         }
 
-        function deleteTask(id) {
-            appData.tasks = appData.tasks.filter(t => t.id !== id);
-            if (editingTaskId === id) editingTaskId = null;
+        function deleteNote(id) {
+            appData.notes = appData.notes.filter(n => n.id !== id);
+            if (editingNoteId === id) editingNoteId = null;
             saveAppData();
-            renderTasks();
+            renderNotes();
             showToast('Đã xóa ghi chú.');
         }
 
-        function formatTimestamp(ts) {
-            if (!ts) return '';
-            const d = new Date(ts);
-            const time = d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
-            return `${time} · ${formatDateVN(formatDateKey(d))}`;
-        }
+        function renderNotes() {
+            const grid = document.getElementById('notes-grid');
+            const sorted = [...appData.notes].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
-        function renderTasks() {
-            ['all', 'pending', 'done'].forEach(key => {
-                const btn = document.getElementById(`tfilter-${key}`);
-                btn.className = key === taskFilter
-                    ? 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white shadow-sm transition'
-                    : 'px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition';
-            });
-
-            const filtered = appData.tasks.filter(t => {
-                if (taskFilter === 'done') return t.done;
-                if (taskFilter === 'pending') return !t.done;
-                return true;
-            });
-
-            // Sắp xếp việc chưa xong lên trước
-            const sorted = [...filtered].sort((a, b) => Number(a.done) - Number(b.done));
-            document.getElementById('task-count-badge').textContent = `Hiển thị ${sorted.length} / ${appData.tasks.length} việc`;
-
-            const grid = document.getElementById('task-grid');
             if (sorted.length === 0) {
                 grid.innerHTML = `
-                    <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500 text-sm">
-                        Chưa có công việc nào trong mục này.
+                    <div class="col-span-full bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">
+                        <p class="text-sm font-semibold text-slate-700">Chưa có ghi chú hay việc cần làm nào</p>
+                        <p class="text-xs text-slate-400 mt-1">Tạo ghi chú hoặc danh sách checklist đầu tiên ở khung phía trên.</p>
                     </div>`;
                 return;
             }
 
-            grid.innerHTML = sorted.map(task => {
-                const cfg = PRIORITY_CONFIG[task.priority] || PRIORITY_CONFIG.normal;
+            grid.innerHTML = sorted.map(note => {
+                const colorCls = NOTE_COLOR_CLASSES[note.color] || NOTE_COLOR_CLASSES.white;
 
-                // Chế độ chỉnh sửa trực tiếp (inline edit)
-                if (editingTaskId === task.id) {
+                if (editingNoteId === note.id) {
+                    const bodyText = note.mode === 'checklist'
+                        ? (note.items || []).map(i => i.text).join('\n')
+                        : (note.content || '');
                     return `
-                        <form onsubmit="saveEditTask(event, '${task.id}')" class="rounded-2xl border-2 border-indigo-400 bg-white p-4 shadow-md space-y-2.5">
-                            <input type="text" id="edit-title-${task.id}" required value="${escapeHTML(task.title)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                            <textarea id="edit-detail-${task.id}" rows="3" placeholder="Nội dung chi tiết..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">${escapeHTML(task.detail || '')}</textarea>
-                            <select id="edit-priority-${task.id}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
-                                <option value="normal" ${task.priority === 'normal' ? 'selected' : ''}>Bình thường</option>
-                                <option value="important" ${task.priority === 'important' ? 'selected' : ''}>Quan trọng</option>
-                                <option value="urgent" ${task.priority === 'urgent' ? 'selected' : ''}>Gấp</option>
-                            </select>
-                            <div class="flex justify-end gap-2 pt-1">
-                                <button type="button" onclick="cancelEditTask()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600">Hủy</button>
-                                <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Lưu lại</button>
+                        <form onsubmit="saveEditNote(event, '${note.id}')" class="rounded-2xl border-2 border-indigo-400 bg-white p-4 shadow-md space-y-2.5">
+                            <input type="text" id="edit-note-title-${note.id}" required value="${escapeHTML(note.title)}" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            <textarea id="edit-note-body-${note.id}" rows="4" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">${escapeHTML(bodyText)}</textarea>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" onclick="cancelEditNote()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600">Hủy</button>
+                                <button type="submit" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white">Lưu</button>
                             </div>
                         </form>`;
                 }
 
+                let bodyHtml = '';
+                if (note.mode === 'checklist') {
+                    const itemsHtml = (note.items || []).map((item, idx) => `
+                        <label class="flex items-start gap-2.5 cursor-pointer py-1">
+                            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleChecklistItem('${note.id}', ${idx})" class="mt-0.5 w-4 h-4 rounded accent-indigo-600 cursor-pointer shrink-0">
+                            <span class="text-sm leading-snug break-words ${item.done ? 'line-through text-slate-400' : 'text-slate-700'}">${escapeHTML(item.text)}</span>
+                        </label>`).join('');
+                    bodyHtml = `
+                        <div class="mt-2 space-y-0.5">${itemsHtml}</div>
+                        <form onsubmit="addQuickChecklistItem(event, '${note.id}')" class="mt-3 pt-2 border-t border-black/5 flex items-center gap-1.5">
+                            <input type="text" placeholder="+ Thêm việc nhanh..." class="flex-1 bg-transparent text-xs text-slate-700 placeholder:text-slate-400 focus:outline-none">
+                            <button type="submit" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800 px-2 py-1 rounded-lg hover:bg-black/5">Thêm</button>
+                        </form>`;
+                } else {
+                    bodyHtml = note.content
+                        ? `<p class="text-sm text-slate-700 whitespace-pre-line mt-2 leading-relaxed break-words ${note.done ? 'line-through text-slate-400' : ''}">${escapeHTML(note.content)}</p>`
+                        : '';
+                }
+
                 return `
-                    <article class="rounded-2xl border p-4 shadow-sm transition hover:shadow-md ${cfg.card} ${task.done ? 'opacity-65' : ''}">
-                        <div class="flex items-start justify-between gap-2.5">
-                            <label class="flex items-start gap-2.5 cursor-pointer min-w-0 flex-1">
-                                <input type="checkbox" ${task.done ? 'checked' : ''} onchange="toggleTaskDone('${task.id}')" class="mt-0.5 w-4 h-4 rounded accent-indigo-600 cursor-pointer shrink-0">
-                                <span class="font-bold text-slate-900 text-sm leading-snug break-words ${task.done ? 'line-through text-slate-500' : ''}">${escapeHTML(task.title)}</span>
-                            </label>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${cfg.badge}">${cfg.label}</span>
+                    <article class="rounded-2xl border p-4 shadow-sm transition hover:shadow-md ${colorCls} ${note.done ? 'opacity-65' : ''}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-2 min-w-0">
+                                ${note.mode === 'text' ? `<input type="checkbox" ${note.done ? 'checked' : ''} onchange="toggleNoteDone('${note.id}')" title="Đánh dấu hoàn thành" class="mt-1 w-4 h-4 rounded accent-indigo-600 cursor-pointer shrink-0">` : ''}
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base leading-snug break-words ${note.done ? 'line-through text-slate-500' : ''}">${escapeHTML(note.title)}</h3>
+                            </div>
+                            <button type="button" onclick="toggleNotePin('${note.id}')" title="${note.pinned ? 'Bỏ ghim' : 'Ghim lên đầu'}" class="p-1.5 rounded-lg text-xs font-bold shrink-0 transition ${note.pinned ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-black/5 hover:text-slate-700'}">
+                                📌
+                            </button>
                         </div>
-
-                        ${task.detail ? `
-                            <div class="mt-2.5 pl-6">
-                                ${task.expanded
-                                    ? `<p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed break-words">${escapeHTML(task.detail)}</p>`
-                                    : `<p class="text-xs text-slate-500 truncate">${escapeHTML(task.detail)}</p>`
-                                }
-                                <button type="button" onclick="toggleTaskDetails('${task.id}')" class="text-[11px] font-semibold text-indigo-600 hover:underline mt-1">
-                                    ${task.expanded ? 'Thu gọn chi tiết' : 'Xem chi tiết'}
-                                </button>
-                            </div>
-                        ` : ''}
-
-                        <div class="mt-3 pt-2.5 border-t border-black/5 flex items-center justify-between gap-2 text-[11px] text-slate-500">
-                            <span>${formatTimestamp(task.createdAt)}</span>
-                            <div class="flex items-center gap-1">
-                                <button type="button" onclick="startEditTask('${task.id}')" class="px-2 py-1 rounded-lg hover:bg-black/5 text-slate-600 font-semibold transition">Sửa</button>
-                                <button type="button" onclick="deleteTask('${task.id}')" class="px-2 py-1 rounded-lg hover:bg-rose-100 text-rose-600 font-semibold transition">Xóa</button>
-                            </div>
+                        ${bodyHtml}
+                        <div class="mt-3 pt-2.5 border-t border-black/5 flex items-center justify-end gap-1.5 text-xs">
+                            <button type="button" onclick="startEditNote('${note.id}')" class="px-2.5 py-1 rounded-lg hover:bg-black/5 text-slate-600 font-semibold transition">Sửa</button>
+                            <button type="button" onclick="deleteNote('${note.id}')" class="px-2.5 py-1 rounded-lg hover:bg-rose-100 text-rose-600 font-semibold transition">Xóa</button>
                         </div>
                     </article>`;
             }).join('');
         }
 
         /* ===================================================================
-           10. KHỞI CHẠY ỨNG DỤNG
-           === THÊM TAB MỚI TẠI ĐÂY === (gọi thêm hàm renderTabMoi() bên dưới)
+           11. KHỞI CHẠY ỨNG DỤNG
+           // THÊM TAB MỚI TẠI ĐÂY (gọi hàm render của tab mới trong renderAll)
         =================================================================== */
         function renderAll() {
             renderVideos();
             renderExpenses();
             renderDebts();
-            renderTasks();
+            renderNotes();
         }
 
         window.addEventListener('DOMContentLoaded', () => {
+            setNoteInputMode('checklist');
+            selectNoteColor('white');
             renderAll();
             switchTab('videos');
         });
