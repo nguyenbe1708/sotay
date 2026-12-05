@@ -141,16 +141,20 @@
                 </h2>
                 <form id="video-form" onsubmit="addVideo(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3">
                     <div class="md:col-span-5">
-                        <input type="url" id="video-url" required placeholder="Dán link YouTube, Shorts, Vimeo hoặc .mp4..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <input type="url" id="video-url" required oninput="handleVideoUrlInput()" onpaste="setTimeout(handleVideoUrlInput, 20)" placeholder="Dán link YouTube, Shorts, Vimeo hoặc .mp4..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <p id="video-fetch-status" class="hidden text-xs text-indigo-600 font-medium mt-1.5 flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-indigo-600 animate-ping"></span>
+                            <span>Đang lấy tên video từ YouTube...</span>
+                        </p>
                     </div>
                     <div class="md:col-span-3">
-                        <input type="text" id="video-title" placeholder="Tên video (tùy chọn)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
+                        <input type="text" id="video-title" oninput="handleVideoTitleManualInput()" placeholder="Để trống sẽ tự động lấy đúng tên video từ YouTube..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                     </div>
                     <div class="md:col-span-2">
                         <input type="text" id="video-note" placeholder="Ghi chú ngắn..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500">
                     </div>
                     <div class="md:col-span-2">
-                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-sm">
+                        <button type="submit" id="video-submit-btn" class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white font-semibold py-2.5 px-4 rounded-xl text-sm transition shadow-sm">
                             + Lưu Video
                         </button>
                     </div>
@@ -607,6 +611,10 @@
         let activeTab = 'videos';
         let videoFilter = 'all';
         let openVideoPreviews = new Set(); // Lưu ID các video đang mở xem trước trực tiếp
+        let editingVideoId = null;
+        let isUserEditedVideoTitle = false;
+        let isFetchingVideoTitle = false;
+        let lastFetchedVideoUrl = '';
 
         const todayObj = new Date();
         let currentCalYear = todayObj.getFullYear();
@@ -795,24 +803,115 @@
            7. TAB 1: VIDEO XEM SAU (XEM TRƯỚC TRỰC TIẾP TRÊN THẺ)
         =================================================================== */
         function extractYouTubeId(url) {
-            const match = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            if (!url) return null;
+            const match = String(url).match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
             return match ? match[1] : null;
         }
 
         function extractVimeoId(url) {
-            const match = url.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+            const match = String(url || '').match(/vimeo\.com\/(?:video\/)?(\d+)/);
             return match ? match[1] : null;
         }
 
         function isDirectVideoUrl(url) {
-            return /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
+            return /\.(mp4|webm|ogg)(\?.*)?$/i.test(String(url || ''));
         }
 
-        function addVideo(event) {
+        async function fetchYouTubeTitle(url) {
+            const ytId = extractYouTubeId(url);
+            if (!ytId) return null;
+
+            const canonicalUrl = `https://www.youtube.com/watch?v=${ytId}`;
+
+            // Nguồn 1: YouTube oEmbed API chính thức (không cần API key)
+            try {
+                const res = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(canonicalUrl)}&format=json`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && data.title) return data.title.trim();
+                }
+            } catch (err) {
+                console.warn('YouTube oEmbed fallback:', err);
+            }
+
+            // Nguồn 2: Noembed fallback
+            try {
+                const res2 = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(canonicalUrl)}`);
+                if (res2.ok) {
+                    const data2 = await res2.json();
+                    if (data2 && data2.title) return data2.title.trim();
+                }
+            } catch (err) {
+                console.warn('Noembed fallback error:', err);
+            }
+
+            return null;
+        }
+
+        function setVideoFetchLoading(loading, text = 'Đang lấy tên video từ YouTube...') {
+            isFetchingVideoTitle = loading;
+            const statusEl = document.getElementById('video-fetch-status');
+            const submitBtn = document.getElementById('video-submit-btn');
+            if (statusEl) {
+                statusEl.querySelector('span:last-child').textContent = text;
+                statusEl.classList.toggle('hidden', !loading);
+            }
+            if (submitBtn) {
+                submitBtn.textContent = loading ? 'Đang lấy tên video...' : '+ Lưu Video';
+            }
+        }
+
+        function handleVideoTitleManualInput() {
+            const val = document.getElementById('video-title').value.trim();
+            isUserEditedVideoTitle = val.length > 0;
+        }
+
+        async function handleVideoUrlInput() {
+            const urlEl = document.getElementById('video-url');
+            const titleEl = document.getElementById('video-title');
+            if (!urlEl || !titleEl) return;
+
+            const url = urlEl.value.trim();
+            const ytId = extractYouTubeId(url);
+
+            if (!url) {
+                lastFetchedVideoUrl = '';
+                if (!isUserEditedVideoTitle) titleEl.value = '';
+                setVideoFetchLoading(false);
+                return;
+            }
+
+            if (!ytId) {
+                setVideoFetchLoading(false);
+                return;
+            }
+
+            const canonicalKey = `yt:${ytId}`;
+            if (canonicalKey === lastFetchedVideoUrl && titleEl.value.trim()) return;
+            if (isUserEditedVideoTitle && titleEl.value.trim()) return;
+
+            lastFetchedVideoUrl = canonicalKey;
+            setVideoFetchLoading(true);
+
+            const fetchedTitle = await fetchYouTubeTitle(url);
+
+            // Chỉ điền nếu người dùng vẫn đang giữ link YouTube này và chưa tự gõ đè tên khác
+            const currentYtId = extractYouTubeId(urlEl.value.trim());
+            if (currentYtId === ytId && (!isUserEditedVideoTitle || !titleEl.value.trim())) {
+                if (fetchedTitle) {
+                    titleEl.value = fetchedTitle;
+                    isUserEditedVideoTitle = false;
+                }
+            }
+            setVideoFetchLoading(false);
+        }
+
+        async function addVideo(event) {
             event.preventDefault();
             const urlEl = document.getElementById('video-url');
             const titleEl = document.getElementById('video-title');
             const noteEl = document.getElementById('video-note');
+            const submitBtn = document.getElementById('video-submit-btn');
 
             const url = urlEl.value.trim();
             if (!url) return;
@@ -820,6 +919,19 @@
             const ytId = extractYouTubeId(url);
             const vimeoId = extractVimeoId(url);
             let title = titleEl.value.trim();
+
+            // Nếu là link YouTube và ô tên vẫn đang trống (hoặc đang tải dở), đợi lấy xong tên gốc trước khi lưu
+            if (ytId && !title) {
+                if (submitBtn) submitBtn.disabled = true;
+                setVideoFetchLoading(true, 'Đang lấy tên video...');
+                const fetchedTitle = await fetchYouTubeTitle(url);
+                setVideoFetchLoading(false);
+                if (submitBtn) submitBtn.disabled = false;
+                if (fetchedTitle) {
+                    title = fetchedTitle;
+                }
+            }
+
             if (!title) {
                 if (ytId) title = 'Video YouTube';
                 else if (vimeoId) title = 'Video Vimeo';
@@ -840,6 +952,8 @@
             urlEl.value = '';
             titleEl.value = '';
             noteEl.value = '';
+            isUserEditedVideoTitle = false;
+            lastFetchedVideoUrl = '';
             renderVideos();
             showToast('Đã lưu link video!');
         }
@@ -866,9 +980,61 @@
             renderVideos();
         }
 
+        function startEditVideo(id) {
+            editingVideoId = id;
+            renderVideos();
+            requestAnimationFrame(() => {
+                const input = document.getElementById(`edit-video-title-${id}`);
+                if (input) {
+                    input.focus();
+                    input.select();
+                }
+            });
+        }
+
+        function cancelEditVideo() {
+            editingVideoId = null;
+            renderVideos();
+        }
+
+        function saveEditVideo(event, id) {
+            event.preventDefault();
+            const item = appData.videos.find(v => v.id === id);
+            if (!item) return;
+            const titleInput = document.getElementById(`edit-video-title-${id}`);
+            const noteInput = document.getElementById(`edit-video-note-${id}`);
+            const newTitle = titleInput ? titleInput.value.trim() : '';
+            if (!newTitle) {
+                showToast('Tên video không được để trống.', 'error');
+                return;
+            }
+            item.title = newTitle;
+            if (noteInput) item.note = noteInput.value.trim();
+            editingVideoId = null;
+            saveAppData();
+            renderVideos();
+            showToast('Đã cập nhật thông tin video!');
+        }
+
+        async function refreshYouTubeVideoTitle(id) {
+            const item = appData.videos.find(v => v.id === id);
+            if (!item) return;
+            showToast('Đang cập nhật tên từ YouTube...');
+            const fetched = await fetchYouTubeTitle(item.url);
+            if (fetched) {
+                item.title = fetched;
+                saveAppData();
+                renderVideos();
+                showToast('Đã cập nhật đúng tên gốc từ YouTube!');
+            } else {
+                showToast('Không lấy được tên từ YouTube, hãy thử nhập tay.', 'error');
+            }
+        }
+
         function deleteVideo(id) {
             appData.videos = appData.videos.filter(v => v.id !== id);
             openVideoPreviews.delete(id);
+            if (editingVideoId === id) editingVideoId = null;
             saveAppData();
             renderVideos();
             showToast('Đã xóa video.');
@@ -905,6 +1071,8 @@
                 const vimeoId = extractVimeoId(v.url);
                 const isMp4 = isDirectVideoUrl(v.url);
                 const isPreviewOpen = openVideoPreviews.has(v.id);
+                const isEditing = editingVideoId === v.id;
+                const savedDateStr = v.createdAt ? formatDateVN(formatDateKey(new Date(v.createdAt))) : '';
 
                 let mediaHtml = '';
                 if (isPreviewOpen) {
@@ -937,26 +1105,51 @@
                         </div>`;
                 }
 
+                const infoBlockHtml = isEditing ? `
+                    <form onsubmit="saveEditVideo(event, '${v.id}')" class="space-y-2">
+                        <input type="text" id="edit-video-title-${v.id}" required value="${escapeHTML(v.title)}" class="w-full px-3 py-1.5 rounded-lg border border-indigo-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <input type="text" id="edit-video-note-${v.id}" value="${escapeHTML(v.note || '')}" placeholder="Ghi chú ngắn..." class="w-full px-3 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <div class="flex items-center justify-end gap-1.5">
+                            <button type="button" onclick="cancelEditVideo()" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold">Hủy</button>
+                            <button type="submit" class="px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">Lưu</button>
+                        </div>
+                    </form>` : `
+                    <div>
+                        <div class="flex items-start justify-between gap-2">
+                            <h3 class="font-bold text-slate-900 text-sm leading-snug line-clamp-2 ${v.watched ? 'line-through text-slate-500' : ''}" title="${escapeHTML(v.title)}">${escapeHTML(v.title)}</h3>
+                            <a href="${escapeHTML(v.url)}" target="_blank" rel="noopener noreferrer" title="Mở link gốc" class="text-xs text-indigo-600 hover:underline shrink-0 font-semibold">↗</a>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                            ${savedDateStr ? `<span class="text-[11px] text-slate-400">Lưu ngày ${savedDateStr}</span>` : ''}
+                            ${v.note ? `<span class="text-xs bg-indigo-50 text-indigo-700 font-medium px-2.5 py-0.5 rounded-lg">${escapeHTML(v.note)}</span>` : ''}
+                        </div>
+                    </div>`;
+
                 return `
                     <article class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden flex flex-col transition hover:shadow-md ${v.watched ? 'opacity-75' : ''}">
                         <div class="aspect-video bg-slate-950 w-full overflow-hidden">
                             ${mediaHtml}
                         </div>
                         <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                            <div>
-                                <div class="flex items-start justify-between gap-2">
-                                    <h3 class="font-bold text-slate-900 text-sm leading-snug line-clamp-2 ${v.watched ? 'line-through text-slate-500' : ''}">${escapeHTML(v.title)}</h3>
-                                    <a href="${escapeHTML(v.url)}" target="_blank" rel="noopener noreferrer" title="Mở link gốc" class="text-xs text-indigo-600 hover:underline shrink-0 font-semibold">↗</a>
-                                </div>
-                                ${v.note ? `<p class="mt-1.5 inline-block text-xs bg-indigo-50 text-indigo-700 font-medium px-2.5 py-0.5 rounded-lg">${escapeHTML(v.note)}</p>` : ''}
-                            </div>
+                            ${infoBlockHtml}
 
-                            <div class="flex items-center gap-2 pt-2.5 border-t border-slate-100">
-                                <button type="button" onclick="toggleVideoPreview('${v.id}')" class="flex-1 text-xs font-semibold py-2 px-3 rounded-xl transition ${isPreviewOpen ? 'bg-slate-800 text-white hover:bg-slate-900' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700'}">
+                            <div class="flex items-center gap-1.5 pt-2.5 border-t border-slate-100">
+                                <button type="button" onclick="toggleVideoPreview('${v.id}')" class="flex-1 text-xs font-semibold py-2 px-2.5 rounded-xl transition ${isPreviewOpen ? 'bg-slate-800 text-white hover:bg-slate-900' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-700'}">
                                     ${isPreviewOpen ? 'Thu gọn' : '▶ Xem trước'}
                                 </button>
                                 <button type="button" onclick="toggleVideoWatched('${v.id}')" class="px-2.5 py-2 rounded-xl text-xs font-semibold border transition ${v.watched ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'}">
                                     ${v.watched ? 'Chưa xem' : '✓ Đã xem'}
+                                </button>
+                                ${ytId ? `
+                                <button type="button" onclick="refreshYouTubeVideoTitle('${v.id}')" title="Cập nhật lại tên gốc từ YouTube" class="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                                    </svg>
+                                </button>` : ''}
+                                <button type="button" onclick="startEditVideo('${v.id}')" title="Sửa tên video" class="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                    </svg>
                                 </button>
                                 <button type="button" onclick="deleteVideo('${v.id}')" title="Xóa" class="p-2 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
