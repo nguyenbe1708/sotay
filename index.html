@@ -359,7 +359,7 @@
                         <form onsubmit="addDebt(event, 'borrow')" class="bg-white rounded-xl p-3.5 border border-red-200 shadow-sm space-y-2.5">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <input type="text" id="borrow-person" required placeholder="Tên người cho vay..." class="w-full px-3 py-2 rounded-xl border border-red-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
-                                <input type="number" id="borrow-amount" required min="1000" step="1000" placeholder="Số tiền (VNĐ)" class="w-full px-3 py-2 rounded-xl border border-red-200 text-sm focus:outline-none focus:ring-2 focus:ring-red-500">
+                                <input type="text" inputmode="numeric" id="borrow-amount" oninput="formatBudgetInput(this)" required placeholder="Số tiền (VD: 900.000)" class="w-full px-3 py-2 rounded-xl border border-red-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-red-500">
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <input type="date" id="borrow-date" title="Ngày vay / Hạn trả" class="w-full px-3 py-2 rounded-xl border border-red-200 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-red-500">
@@ -393,7 +393,7 @@
                         <form onsubmit="addDebt(event, 'lend')" class="bg-white rounded-xl p-3.5 border border-emerald-200 shadow-sm space-y-2.5">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <input type="text" id="lend-person" required placeholder="Tên người đang nợ mình..." class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                                <input type="number" id="lend-amount" required min="1000" step="1000" placeholder="Số tiền (VNĐ)" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <input type="text" inputmode="numeric" id="lend-amount" oninput="formatBudgetInput(this)" required placeholder="Số tiền (VD: 900.000)" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                                 <input type="date" id="lend-date" title="Ngày cho vay / Hẹn trả" class="w-full px-3 py-2 rounded-xl border border-emerald-200 text-sm text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-500">
@@ -616,6 +616,7 @@
         let noteInputMode = 'checklist';
         let selectedNoteColor = 'white';
         let editingNoteId = null;
+        let editingDebtId = null;
         let noteFilter = 'all';
         /* ===================================================================
            4. TOAST & MODAL XÁC NHẬN
@@ -1284,7 +1285,7 @@
         }
 
         /* ===================================================================
-           9. TAB 3: VAY & NỢ (HỘP ĐỎ & HỘP XANH)
+           9. TAB 3: VAY & NỢ (HỘP ĐỎ & HỘP XANH + SỬA TRỰC TIẾP TRÊN THẺ)
         =================================================================== */
         function addDebt(event, type) {
             event.preventDefault();
@@ -1294,8 +1295,11 @@
             const noteEl = document.getElementById(`${type}-note`);
 
             const person = personEl.value.trim();
-            const amount = parseInt(amountEl.value, 10);
-            if (!person || isNaN(amount) || amount <= 0) return;
+            const amount = parseCurrencyInput(amountEl.value);
+            if (!person || amount <= 0) {
+                showToast('Vui lòng nhập tên và số tiền hợp lệ.', 'error');
+                return;
+            }
 
             appData.debts.unshift({
                 id: generateId('debt'),
@@ -1315,6 +1319,96 @@
             showToast(type === 'borrow' ? 'Đã thêm khoản Vay!' : 'Đã thêm khoản Nợ!');
         }
 
+        function startEditDebt(id) {
+            editingDebtId = id;
+            renderDebts();
+            // Tự động focus và bôi đen toàn bộ ô nhập số tiền để người dùng sửa ngay
+            requestAnimationFrame(() => {
+                const amtInput = document.getElementById(`edit-debt-amount-${id}`);
+                if (amtInput) {
+                    amtInput.focus();
+                    amtInput.select();
+                }
+            });
+        }
+
+        function cancelEditDebt() {
+            editingDebtId = null;
+            renderDebts();
+        }
+
+        function handleEditDebtKeydown(event, id) {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                cancelEditDebt();
+            } else if (event.key === 'Enter' && event.target.tagName !== 'TEXTAREA') {
+                event.preventDefault();
+                saveEditDebt(event, id);
+            }
+        }
+
+        function applyPartialDebtPayment(id) {
+            const item = appData.debts.find(d => d.id === id);
+            const partialEl = document.getElementById(`edit-debt-partial-${id}`);
+            const amtEl = document.getElementById(`edit-debt-amount-${id}`);
+            if (!item || !partialEl || !amtEl) return;
+
+            const partialVal = parseCurrencyInput(partialEl.value);
+            if (partialVal <= 0) {
+                showToast('Nhập số tiền trả bớt trước khi áp dụng.', 'error');
+                partialEl.focus();
+                return;
+            }
+
+            const currentVal = parseCurrencyInput(amtEl.value);
+            const remaining = Math.max(0, currentVal - partialVal);
+            amtEl.value = remaining > 0 ? remaining.toLocaleString('vi-VN') : '0';
+            partialEl.value = '';
+            showToast(`Đã trừ ${formatVND(partialVal)} → Còn lại ${formatVND(remaining)}`);
+        }
+
+        function saveEditDebt(event, id) {
+            event.preventDefault();
+            const item = appData.debts.find(d => d.id === id);
+            if (!item) return;
+
+            const personEl = document.getElementById(`edit-debt-person-${id}`);
+            const amountEl = document.getElementById(`edit-debt-amount-${id}`);
+            const partialEl = document.getElementById(`edit-debt-partial-${id}`);
+            const dateEl = document.getElementById(`edit-debt-date-${id}`);
+            const noteEl = document.getElementById(`edit-debt-note-${id}`);
+
+            const person = personEl.value.trim();
+            if (!person) {
+                showToast('Tên không được để trống.', 'error');
+                personEl.focus();
+                return;
+            }
+
+            let finalAmount = parseCurrencyInput(amountEl.value);
+            // Nếu người dùng nhập vào ô "Trả bớt" mà chưa bấm nút Trừ, tự động trừ luôn khi bấm Lưu
+            const pendingPartial = partialEl ? parseCurrencyInput(partialEl.value) : 0;
+            if (pendingPartial > 0) {
+                finalAmount = Math.max(0, finalAmount - pendingPartial);
+            }
+
+            item.person = person;
+            item.amount = finalAmount;
+            item.date = dateEl.value || item.date;
+            item.note = noteEl.value.trim();
+
+            if (finalAmount === 0) {
+                item.paid = true;
+            }
+
+            editingDebtId = null;
+            saveAppData();
+            renderDebts();
+            showToast(finalAmount === 0
+                ? (item.type === 'borrow' ? 'Đã trả hết khoản vay!' : 'Đã thu đủ khoản nợ!')
+                : 'Đã cập nhật số tiền!');
+        }
+
         function toggleDebtPaid(id) {
             const item = appData.debts.find(d => d.id === id);
             if (!item) return;
@@ -1325,6 +1419,7 @@
 
         function deleteDebt(id) {
             appData.debts = appData.debts.filter(d => d.id !== id);
+            if (editingDebtId === id) editingDebtId = null;
             saveAppData();
             renderDebts();
             showToast('Đã xóa mục này.');
@@ -1353,26 +1448,97 @@
                 if (items.length === 0) {
                     return `<p class="text-center text-xs text-slate-500 py-6 bg-white/60 rounded-xl border border-dashed ${isBorrow ? 'border-red-300' : 'border-emerald-300'}">Chưa có khoản nào được ghi nhận.</p>`;
                 }
-                return items.map(item => `
-                    <div class="bg-white rounded-xl p-3.5 border ${isBorrow ? 'border-red-200' : 'border-emerald-200'} shadow-sm flex items-start justify-between gap-3 ${item.paid ? 'opacity-60' : ''}">
-                        <div class="flex items-start gap-2.5 min-w-0">
-                            <input type="checkbox" ${item.paid ? 'checked' : ''} onchange="toggleDebtPaid('${item.id}')" title="${isBorrow ? 'Đánh dấu đã trả' : 'Đánh dấu đã thu'}" class="mt-1 w-4 h-4 rounded cursor-pointer ${isBorrow ? 'accent-red-600' : 'accent-emerald-600'}">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2 flex-wrap">
-                                    <h4 class="font-bold text-slate-900 text-sm ${item.paid ? 'line-through text-slate-500' : ''}">${escapeHTML(item.person)}</h4>
-                                    ${item.date ? `<span class="text-[11px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md font-medium">${formatDateVN(item.date)}</span>` : ''}
-                                    ${item.paid ? `<span class="text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">${isBorrow ? 'Đã trả' : 'Đã thu'}</span>` : ''}
+                return items.map(item => {
+                    // Giao diện sửa trực tiếp ngay trong thẻ (Inline Edit)
+                    if (editingDebtId === item.id) {
+                        const ringCls = isBorrow ? 'focus:ring-red-500 border-red-200' : 'focus:ring-emerald-500 border-emerald-200';
+                        const saveBtnCls = isBorrow ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700';
+                        const subBtnCls = isBorrow
+                            ? 'bg-red-50 hover:bg-red-100 text-red-700 border-red-200'
+                            : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200';
+                        const formattedAmt = Number(item.amount || 0).toLocaleString('vi-VN');
+
+                        return `
+                            <form onsubmit="saveEditDebt(event, '${item.id}')" onkeydown="handleEditDebtKeydown(event, '${item.id}')" class="bg-white rounded-xl p-3.5 border-2 ${isBorrow ? 'border-red-400' : 'border-emerald-400'} shadow-md space-y-2.5">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-[11px] font-bold uppercase tracking-wide ${isBorrow ? 'text-red-600' : 'text-emerald-600'}">
+                                        Sửa khoản ${isBorrow ? 'Vay' : 'Nợ'}
+                                    </span>
+                                    <span class="text-[11px] text-slate-400">Enter: Lưu · Esc: Hủy</span>
                                 </div>
-                                <p class="text-base font-extrabold ${isBorrow ? 'text-red-600' : 'text-emerald-600'} mt-0.5 ${item.paid ? 'line-through' : ''}">${formatVND(item.amount)}</p>
-                                ${item.note ? `<p class="text-xs text-slate-500 mt-1 break-words">${escapeHTML(item.note)}</p>` : ''}
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-slate-500 mb-1">Tên người</label>
+                                        <input type="text" id="edit-debt-person-${item.id}" required value="${escapeHTML(item.person)}" class="w-full px-3 py-1.5 rounded-lg border text-sm font-semibold focus:outline-none focus:ring-2 ${ringCls}">
+                                    </div>
+                                    <div>
+                                        <label class="block text-[11px] font-medium text-slate-500 mb-1">Số tiền hiện tại (VNĐ)</label>
+                                        <input type="text" inputmode="numeric" id="edit-debt-amount-${item.id}" oninput="formatBudgetInput(this)" required value="${formattedAmt}" class="w-full px-3 py-1.5 rounded-lg border text-sm font-extrabold ${isBorrow ? 'text-red-600' : 'text-emerald-600'} focus:outline-none focus:ring-2 ${ringCls}">
+                                    </div>
+                                </div>
+
+                                <!-- Tính năng tiện lợi: Trả bớt / Trừ bớt một phần -->
+                                <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200/80 space-y-1.5">
+                                    <label class="block text-[11px] font-semibold text-slate-600">
+                                        ${isBorrow ? 'Mình vừa trả bớt (tự trừ vào số tiền trên):' : 'Người đó vừa trả bớt (tự trừ vào số tiền trên):'}
+                                    </label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" inputmode="numeric" id="edit-debt-partial-${item.id}" oninput="formatBudgetInput(this)" placeholder="Nhập số tiền trả bớt..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold focus:outline-none focus:ring-2 ${ringCls}">
+                                        <button type="button" onclick="applyPartialDebtPayment('${item.id}')" class="px-3 py-1.5 rounded-lg border text-xs font-bold transition shrink-0 ${subBtnCls}">
+                                            - Trừ bớt
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                    <input type="date" id="edit-debt-date-${item.id}" value="${escapeHTML(item.date || '')}" class="w-full px-3 py-1.5 rounded-lg border text-xs text-slate-600 focus:outline-none focus:ring-2 ${ringCls}">
+                                    <input type="text" id="edit-debt-note-${item.id}" value="${escapeHTML(item.note || '')}" placeholder="Ghi chú..." class="w-full px-3 py-1.5 rounded-lg border text-xs focus:outline-none focus:ring-2 ${ringCls}">
+                                </div>
+
+                                <div class="flex items-center justify-end gap-2 pt-1">
+                                    <button type="button" onclick="cancelEditDebt()" class="px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                                        Hủy
+                                    </button>
+                                    <button type="submit" class="px-4 py-1.5 rounded-lg text-white text-xs font-semibold transition shadow-sm ${saveBtnCls}">
+                                        Lưu thay đổi
+                                    </button>
+                                </div>
+                            </form>`;
+                    }
+
+                    // Giao diện hiển thị thẻ bình thường
+                    return `
+                        <div class="bg-white rounded-xl p-3.5 border ${isBorrow ? 'border-red-200' : 'border-emerald-200'} shadow-sm flex items-start justify-between gap-3 ${item.paid ? 'opacity-60' : ''}">
+                            <div class="flex items-start gap-2.5 min-w-0">
+                                <input type="checkbox" ${item.paid ? 'checked' : ''} onchange="toggleDebtPaid('${item.id}')" title="${isBorrow ? 'Đánh dấu đã trả' : 'Đánh dấu đã thu'}" class="mt-1 w-4 h-4 rounded cursor-pointer ${isBorrow ? 'accent-red-600' : 'accent-emerald-600'}">
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <h4 class="font-bold text-slate-900 text-sm ${item.paid ? 'line-through text-slate-500' : ''}">${escapeHTML(item.person)}</h4>
+                                        ${item.date ? `<span class="text-[11px] bg-slate-100 text-slate-500 px-2 py-0.5 rounded-md font-medium">${formatDateVN(item.date)}</span>` : ''}
+                                        ${item.paid ? `<span class="text-[10px] font-bold bg-slate-200 text-slate-600 px-2 py-0.5 rounded-full">${isBorrow ? 'Đã trả' : 'Đã thu'}</span>` : ''}
+                                    </div>
+                                    <button type="button" onclick="startEditDebt('${item.id}')" title="Bấm để sửa số tiền" class="mt-0.5 inline-flex items-center gap-1.5 text-left group rounded-lg px-1 -ml-1 hover:bg-slate-100 transition">
+                                        <span class="text-base font-extrabold ${isBorrow ? 'text-red-600' : 'text-emerald-600'} ${item.paid ? 'line-through' : ''}">${formatVND(item.amount)}</span>
+                                        <span class="text-[11px] text-slate-400 opacity-0 group-hover:opacity-100 transition font-medium">Sửa</span>
+                                    </button>
+                                    ${item.note ? `<p class="text-xs text-slate-500 mt-1 break-words">${escapeHTML(item.note)}</p>` : ''}
+                                </div>
                             </div>
-                        </div>
-                        <button type="button" onclick="deleteDebt('${item.id}')" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                            </svg>
-                        </button>
-                    </div>`).join('');
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="startEditDebt('${item.id}')" title="Sửa số tiền / thông tin" class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/>
+                                    </svg>
+                                </button>
+                                <button type="button" onclick="deleteDebt('${item.id}')" title="Xóa" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>`;
+                }).join('');
             };
 
             document.getElementById('borrow-list').innerHTML = buildCards(borrows, true);
